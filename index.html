@@ -813,6 +813,302 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Two-Page Tab Navigation */
+    .page-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-elevated);
+      border-color: rgba(239, 181, 71, 0.45);
+      color: var(--whisker-bright);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-pill-count {
+      background: rgba(239, 181, 71, 0.2);
+      color: var(--whisker-bright);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .page-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    /* Badges Page & Trophy Room */
+    .badges-hero {
+      background: linear-gradient(145deg, #163b54 0%, #0d2334 100%);
+      border: 1px solid rgba(239, 181, 71, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rank-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+      letter-spacing: 0.3px;
+    }
+
+    .rank-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--river-teal);
+    }
+
+    .rank-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #0b1e2d;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-river);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--river-teal), var(--whisker-gold));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .quick-log-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .quick-log-info {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .badge-filter-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-river);
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .filter-chip.active {
+      background: rgba(239, 181, 71, 0.16);
+      border-color: var(--whisker-gold);
+      color: var(--whisker-bright);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .badge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-river);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .badge-card:active {
+      transform: scale(0.98);
+    }
+
+    .badge-card.unlocked {
+      background: linear-gradient(165deg, #18425e 0%, #123249 100%);
+      border-color: rgba(239, 181, 71, 0.65);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .badge-card.locked {
+      opacity: 0.68;
+      filter: grayscale(0.45);
+    }
+
+    .badge-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: #0b1e2d;
+      border: 2px solid var(--border-river);
+    }
+
+    .badge-card.unlocked .badge-icon-wrap {
+      border-color: var(--whisker-gold);
+      box-shadow: 0 0 12px rgba(239, 181, 71, 0.35);
+    }
+
+    .badge-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .badge-card.unlocked .badge-name {
+      color: var(--whisker-bright);
+    }
+
+    .badge-desc {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .badge-status-pill {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      margin-top: auto;
+    }
+
+    .badge-status-pill.earned {
+      background: rgba(46, 204, 113, 0.18);
+      border: 1px solid rgba(46, 204, 113, 0.45);
+      color: #b8f5d0;
+    }
+
+    .badge-status-pill.progress {
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      color: var(--text-muted);
+    }
+
+    .catch-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .catch-field-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    input[type="number"] {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-river);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      width: 100%;
+    }
+
+    .catch-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body>
@@ -834,6 +1130,14 @@
       </button>
     </div>
 
+    <!-- Two-Page Navigation -->
+    <nav class="page-nav" aria-label="App pages">
+      <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Bite Forecast</button>
+      <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/18</span></button>
+    </nav>
+
+    <!-- PAGE 1: Bite Forecast -->
+    <div id="forecastPage" class="page-view active">
     <!-- Location Selector & Pin Controls -->
     <div class="controls-row">
       <select id="locationSelect" aria-label="Select fishing location"></select>
@@ -898,6 +1202,55 @@
               fill="none" stroke="#71c2c2" stroke-width="2.5" />
       </svg>
     </div>
+    </div><!-- /#forecastPage -->
+
+    <!-- PAGE 2: Angler Badges & Trophy Room -->
+    <div id="badgesPage" class="page-view" aria-label="Angler Badges">
+      <div class="badges-hero">
+        <div class="rank-row">
+          <div>
+            <div id="anglerRankTitle" class="rank-title">Bank Rookie</div>
+            <div id="anglerRankSub" class="rank-sub">0 of 12 Badges Unlocked</div>
+          </div>
+          <button type="button" id="openLogCatchModalBtn" class="btn btn-gold">+ Log Catch</button>
+        </div>
+
+        <div class="progress-bar-bg" aria-label="Badge completion progress">
+          <div id="badgeOverallProgress" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="rank-stats-grid">
+          <div class="stat-box">
+            <div id="statTotalCatfish" class="stat-val">0</div>
+            <div class="stat-lbl">Catfish</div>
+          </div>
+          <div class="stat-box">
+            <div id="statBiggestLb" class="stat-val">--</div>
+            <div class="stat-lbl">PB Weight</div>
+          </div>
+          <div class="stat-box">
+            <div id="statSpotsFished" class="stat-val">0</div>
+            <div class="stat-lbl">Spots</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="badge-filter-row" role="tablist" aria-label="Filter badges">
+        <button type="button" class="filter-chip active" data-badge-filter="all">All (18)</button>
+        <button type="button" class="filter-chip" data-badge-filter="unlocked">Unlocked</button>
+        <button type="button" class="filter-chip" data-badge-filter="locked">Locked</button>
+      </div>
+
+      <div id="badgesGrid" class="badges-grid"></div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span class="section-label" style="margin-bottom:0;">Recent Catch Log</span>
+          <button type="button" id="clearCatchHistoryBtn" class="reset-link">Clear History</button>
+        </div>
+        <div id="catchHistoryList" class="catch-history-list"></div>
+      </div>
+    </div><!-- /#badgesPage -->
 
   </div>
 
@@ -924,6 +1277,47 @@
         <button id="closeManagePinsBtn" class="btn">✕</button>
       </div>
       <div id="savedPinsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Log Catch Modal (for Badge Progress) -->
+  <div id="logCatchModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>🐟 Log Catfish Catch</span>
+        <button type="button" id="closeLogCatchBtn" class="btn">✕</button>
+      </div>
+      <div id="logCatchSpotBanner" class="detect-pill">Spot: Ferry Point Bridge</div>
+      <div class="catch-modal-grid">
+        <div>
+          <label class="catch-field-label" for="catchSpeciesSelect">Species</label>
+          <select id="catchSpeciesSelect">
+            <option value="Blue Catfish">Blue Catfish</option>
+            <option value="Channel Catfish">Channel Catfish</option>
+            <option value="Flathead Catfish">Flathead Catfish</option>
+            <option value="White Catfish">White Catfish</option>
+          </select>
+        </div>
+        <div>
+          <label class="catch-field-label" for="catchCountInput">Fish Count</label>
+          <input type="number" id="catchCountInput" min="1" max="50" value="1" />
+        </div>
+      </div>
+      <div class="catch-modal-grid">
+        <div>
+          <label class="catch-field-label" for="catchWeightInput">Biggest (lbs)</label>
+          <input type="number" id="catchWeightInput" min="0" max="150" step="0.5" placeholder="e.g. 14.5" />
+        </div>
+        <div>
+          <label class="catch-field-label" for="catchTotalWeightInput">Total Wt (lbs)</label>
+          <input type="number" id="catchTotalWeightInput" min="0" max="1000" step="0.5" placeholder="Auto or haul lbs" />
+        </div>
+      </div>
+      <div>
+        <label class="catch-field-label" for="catchBaitInput">Bait Used</label>
+        <input type="text" id="catchBaitInput" placeholder="Cut shad, chicken..." maxlength="32" />
+      </div>
+      <button type="button" id="submitCatchBtn" class="btn btn-gold" style="width:100%; min-height:42px;">Save Catch & Check Badges</button>
     </div>
   </div>
 
@@ -2167,6 +2561,390 @@
       };
       document.getElementById("closeManagePinsBtn").onclick = () =>
         document.getElementById("managePinsModal").classList.remove("open");
+
+      // ==========================================
+      // PAGE 2: ANGLER BADGE SYSTEM & TROPHY ROOM
+      // ==========================================
+      const BADGE_DEFS = [
+        {
+          id: "first_whisker",
+          icon: "🎣",
+          name: "First Whisker",
+          desc: "Log your first catfish catch.",
+          check: m => ({ unlocked: m.totalFish >= 1, cur: Math.min(1, m.totalFish), target: 1 })
+        },
+        {
+          id: "bucket_filler",
+          icon: "🪣",
+          name: "Bucket Filler",
+          desc: "Land 10 total catfish across your trips.",
+          check: m => ({ unlocked: m.totalFish >= 10, cur: Math.min(10, m.totalFish), target: 10 })
+        },
+        {
+          id: "whisker_veteran",
+          icon: "🏅",
+          name: "Whisker Veteran",
+          desc: "Land 25 total catfish across your trips.",
+          check: m => ({ unlocked: m.totalFish >= 25, cur: Math.min(25, m.totalFish), target: 25 })
+        },
+        // Single-Day Catch Total Badges
+        {
+          id: "day_brace",
+          icon: "✌️",
+          name: "Brace of Cats",
+          desc: "Land 3 or more catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayFish >= 3, cur: Math.min(3, m.maxDayFish), target: 3 })
+        },
+        {
+          id: "day_limit_haul",
+          icon: "🔥",
+          name: "Hot Bite Session",
+          desc: "Land 6 or more catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayFish >= 6, cur: Math.min(6, m.maxDayFish), target: 6 })
+        },
+        {
+          id: "day_double_digits",
+          icon: "👑",
+          name: "Double-Digit Day",
+          desc: "Land 10 or more catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayFish >= 10, cur: Math.min(10, m.maxDayFish), target: 10 })
+        },
+        // Single-Fish PB Weight Badges
+        {
+          id: "double_digit",
+          icon: "⚖️",
+          name: "Double-Digit Club",
+          desc: "Land a single catfish weighing 10 lbs or more.",
+          check: m => ({ unlocked: m.maxWeight >= 10, cur: Math.min(10, Math.round(m.maxWeight * 10) / 10), target: 10, unit: "lb" })
+        },
+        {
+          id: "river_tank",
+          icon: "🐋",
+          name: "River Tank",
+          desc: "Land a trophy catfish weighing 25 lbs or more.",
+          check: m => ({ unlocked: m.maxWeight >= 25, cur: Math.min(25, Math.round(m.maxWeight * 10) / 10), target: 25, unit: "lb" })
+        },
+        // Single-Day Total Poundage Badges
+        {
+          id: "day_25_lbs",
+          icon: "🧺",
+          name: "25-Lb Stringer",
+          desc: "Log 25 lbs or more of total catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayWeight >= 25, cur: Math.min(25, Math.round(m.maxDayWeight * 10) / 10), target: 25, unit: "lb" })
+        },
+        {
+          id: "day_50_lbs",
+          icon: "⚓",
+          name: "50-Lb Heavy Haul",
+          desc: "Log 50 lbs or more of total catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayWeight >= 50, cur: Math.min(50, Math.round(m.maxDayWeight * 10) / 10), target: 50, unit: "lb" })
+        },
+        {
+          id: "day_100_lbs",
+          icon: "🏆",
+          name: "Century Club Day",
+          desc: "Log 100 lbs or more of total catfish in a single day.",
+          check: m => ({ unlocked: m.maxDayWeight >= 100, cur: Math.min(100, Math.round(m.maxDayWeight * 10) / 10), target: 100, unit: "lb" })
+        },
+        // Species & Conditions Badges
+        {
+          id: "blue_bruiser",
+          icon: "🐟",
+          name: "Blue Bruiser",
+          desc: "Log a Blue Catfish catch.",
+          check: m => ({ unlocked: m.speciesSet.has("Blue Catfish"), cur: m.speciesSet.has("Blue Catfish") ? 1 : 0, target: 1 })
+        },
+        {
+          id: "channel_surfer",
+          icon: "〰️",
+          name: "Channel Surfer",
+          desc: "Log a Channel Catfish catch.",
+          check: m => ({ unlocked: m.speciesSet.has("Channel Catfish"), cur: m.speciesSet.has("Channel Catfish") ? 1 : 0, target: 1 })
+        },
+        {
+          id: "flathead_hunter",
+          icon: "🪵",
+          name: "Flathead Hunter",
+          desc: "Log a Flathead Catfish catch.",
+          check: m => ({ unlocked: m.speciesSet.has("Flathead Catfish"), cur: m.speciesSet.has("Flathead Catfish") ? 1 : 0, target: 1 })
+        },
+        {
+          id: "night_owl",
+          icon: "🌙",
+          name: "Night Shift",
+          desc: "Catch a catfish after sunset or before sunrise.",
+          check: m => ({ unlocked: m.nightCatches >= 1, cur: Math.min(1, m.nightCatches), target: 1 })
+        },
+        {
+          id: "tide_rider",
+          icon: "🌊",
+          name: "Tide Rider",
+          desc: "Catch catfish on both incoming and outgoing tides.",
+          check: m => {
+            const count = (m.hasIncoming ? 1 : 0) + (m.hasOutgoing ? 1 : 0);
+            return { unlocked: count === 2, cur: count, target: 2 };
+          }
+        },
+        {
+          id: "peak_sniper",
+          icon: "🎯",
+          name: "Peak Sniper",
+          desc: "Catch a catfish during a 4.0+ Fish (80+) bite window.",
+          check: m => ({ unlocked: m.peakCatches >= 1, cur: Math.min(1, m.peakCatches), target: 1 })
+        },
+        {
+          id: "spot_explorer",
+          icon: "📍",
+          name: "Spot Explorer",
+          desc: "Save at least 2 custom pins or fish 3 different spots.",
+          check: m => {
+            const prog = Math.max(state.savedPins.length, m.uniqueSpots.size);
+            return { unlocked: state.savedPins.length >= 2 || m.uniqueSpots.size >= 3, cur: Math.min(3, prog), target: 3 };
+          }
+        }
+      ];
+
+      let badgeFilter = "all";
+      let activePage = "forecast";
+
+      function computeBadgeMetrics() {
+        let totalFish = 0;
+        let maxWeight = 0;
+        let nightCatches = 0;
+        let peakCatches = 0;
+        let hasIncoming = false;
+        let hasOutgoing = false;
+        const speciesSet = new Set();
+        const uniqueSpots = new Set();
+        const fishByDate = {};
+        const weightByDate = {};
+
+        state.logs.forEach(entry => {
+          const qty = Number(entry.qty) || 0;
+          if (qty <= 0) return;
+          totalFish += qty;
+          if (entry.locId) uniqueSpots.add(entry.locId);
+          if (entry.species) speciesSet.add(entry.species);
+
+          const wt = Number(entry.weight) || 0;
+          if (wt > maxWeight) maxWeight = wt;
+
+          // Total poundage for this log entry: use explicit totalWeight if recorded, otherwise biggest weight
+          const entryTotalWt = entry.totalWeight != null && Number(entry.totalWeight) > 0
+            ? Number(entry.totalWeight)
+            : wt;
+
+          const dayKey = entry.date || "unknown";
+          fishByDate[dayKey] = (fishByDate[dayKey] || 0) + qty;
+          weightByDate[dayKey] = (weightByDate[dayKey] || 0) + entryTotalWt;
+
+          if (entry.phase === "incoming") hasIncoming = true;
+          if (entry.phase === "outgoing") hasOutgoing = true;
+          if (entry.isNight) nightCatches += qty;
+          if ((Number(entry.score) || 0) >= 80) peakCatches += qty;
+        });
+
+        const maxDayFish = Object.values(fishByDate).reduce((acc, v) => Math.max(acc, v), 0);
+        const maxDayWeight = Object.values(weightByDate).reduce((acc, v) => Math.max(acc, v), 0);
+
+        return {
+          totalFish,
+          maxWeight,
+          maxDayFish,
+          maxDayWeight,
+          nightCatches,
+          peakCatches,
+          hasIncoming,
+          hasOutgoing,
+          speciesSet,
+          uniqueSpots
+        };
+      }
+
+      function getAnglerRank(unlockedCount) {
+        if (unlockedCount >= 18) return "Master Whisker Legend";
+        if (unlockedCount >= 14) return "River Trophy Captain";
+        if (unlockedCount >= 9) return "Channel & Blue Specialist";
+        if (unlockedCount >= 4) return "Scent-Chute Regular";
+        return "Bank Rookie";
+      }
+
+      function renderBadgesPage() {
+        const metrics = computeBadgeMetrics();
+        const evaluated = BADGE_DEFS.map(b => ({ ...b, status: b.check(metrics) }));
+        const unlockedCount = evaluated.filter(b => b.status.unlocked).length;
+
+        const navCountEl = document.getElementById("navBadgeCount");
+        if (navCountEl) navCountEl.textContent = `${unlockedCount}/${BADGE_DEFS.length}`;
+
+        const allFilterBtn = document.querySelector('[data-badge-filter="all"]');
+        if (allFilterBtn) allFilterBtn.textContent = `All (${BADGE_DEFS.length})`;
+
+        const rankTitleEl = document.getElementById("anglerRankTitle");
+        const rankSubEl = document.getElementById("anglerRankSub");
+        const progressEl = document.getElementById("badgeOverallProgress");
+        if (rankTitleEl) rankTitleEl.textContent = getAnglerRank(unlockedCount);
+        if (rankSubEl) rankSubEl.textContent = `${unlockedCount} of ${BADGE_DEFS.length} Badges Unlocked`;
+        if (progressEl) progressEl.style.width = `${Math.round((unlockedCount / BADGE_DEFS.length) * 100)}%`;
+
+        document.getElementById("statTotalCatfish").textContent = metrics.totalFish;
+        document.getElementById("statBiggestLb").textContent = metrics.maxWeight > 0 ? `${metrics.maxWeight} lb` : "--";
+        document.getElementById("statSpotsFished").textContent = Math.max(metrics.uniqueSpots.size, state.savedPins.length);
+
+        const filtered = evaluated.filter(b => {
+          if (badgeFilter === "unlocked") return b.status.unlocked;
+          if (badgeFilter === "locked") return !b.status.unlocked;
+          return true;
+        });
+
+        const gridEl = document.getElementById("badgesGrid");
+        if (filtered.length === 0) {
+          gridEl.innerHTML = `<div class="hero-meta" style="grid-column: 1 / -1; padding: 14px 0;">No badges in this filter yet.</div>`;
+        } else {
+          gridEl.innerHTML = filtered.map(b => {
+            const st = b.status;
+            const unit = st.unit ? ` ${st.unit}` : "";
+            const pill = st.unlocked
+              ? `<span class="badge-status-pill earned">✓ Unlocked</span>`
+              : `<span class="badge-status-pill progress">${st.cur} / ${st.target}${unit}</span>`;
+            return `
+              <div class="badge-card ${st.unlocked ? "unlocked" : "locked"}" data-badge-id="${b.id}">
+                <div class="badge-icon-wrap">${b.icon}</div>
+                <div class="badge-name">${b.name}</div>
+                <div class="badge-desc">${b.desc}</div>
+                ${pill}
+              </div>`;
+          }).join("");
+        }
+
+        const historyEl = document.getElementById("catchHistoryList");
+        const catchLogs = state.logs.filter(l => (Number(l.qty) || 0) > 0).slice().reverse();
+        if (catchLogs.length === 0) {
+          historyEl.innerHTML = `<div class="hero-meta" style="padding: 8px 0;">No catches logged yet. Tap "+ Log Catch" to start unlocking badges!</div>`;
+        } else {
+          historyEl.innerHTML = catchLogs.slice(0, 12).map(item => {
+            const wtStr = item.weight ? ` · PB ${item.weight} lb` : "";
+            const totWtStr = item.totalWeight && item.totalWeight !== item.weight ? ` · Haul ${item.totalWeight} lb` : "";
+            const baitStr = item.bait ? ` · ${item.bait}` : "";
+            return `
+              <div class="pin-item">
+                <div class="pin-item-info" style="cursor:default;">
+                  <div class="pin-item-name">${item.qty}× ${item.species || "Catfish"}${wtStr}${totWtStr}</div>
+                  <div class="pin-item-sub">${item.locName || "River Spot"} · ${item.date || ""} ${item.time || ""}${baitStr}</div>
+                </div>
+              </div>`;
+          }).join("");
+        }
+      }
+
+      function switchPage(pageName) {
+        activePage = pageName;
+        const isForecast = pageName === "forecast";
+        document.getElementById("forecastPage").classList.toggle("active", isForecast);
+        document.getElementById("badgesPage").classList.toggle("active", !isForecast);
+        document.getElementById("tabForecastBtn").classList.toggle("active", isForecast);
+        document.getElementById("tabBadgesBtn").classList.toggle("active", !isForecast);
+        if (!isForecast) renderBadgesPage();
+      }
+
+      document.getElementById("tabForecastBtn").onclick = () => switchPage("forecast");
+      document.getElementById("tabBadgesBtn").onclick = () => switchPage("badges");
+
+      document.querySelectorAll("[data-badge-filter]").forEach(btn => {
+        btn.onclick = () => {
+          badgeFilter = btn.dataset.badgeFilter;
+          document.querySelectorAll("[data-badge-filter]").forEach(b =>
+            b.classList.toggle("active", b.dataset.badgeFilter === badgeFilter)
+          );
+          renderBadgesPage();
+        };
+      });
+
+      document.getElementById("openLogCatchModalBtn").onclick = () => {
+        const loc = getActiveLocation();
+        const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
+        const slot = state.daySlots[slotIdx];
+        document.getElementById("logCatchSpotBanner").textContent =
+          `Spot: ${loc.name} · ${state.dateStr} ${formatMinutes(slot ? slot.min : state.minuteOfDay)}`;
+        document.getElementById("logCatchModal").classList.add("open");
+      };
+
+      document.getElementById("closeLogCatchBtn").onclick = () =>
+        document.getElementById("logCatchModal").classList.remove("open");
+
+      document.getElementById("submitCatchBtn").onclick = () => {
+        const beforeMetrics = computeBadgeMetrics();
+        const beforeUnlocked = new Set(BADGE_DEFS.filter(b => b.check(beforeMetrics).unlocked).map(b => b.id));
+
+        const loc = getActiveLocation();
+        const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
+        const slot = state.daySlots[slotIdx];
+        const qty = Math.max(1, Math.min(50, Number(document.getElementById("catchCountInput").value) || 1));
+        const species = document.getElementById("catchSpeciesSelect").value;
+        const weight = parseFloat(document.getElementById("catchWeightInput").value) || 0;
+        const rawTotalWt = parseFloat(document.getElementById("catchTotalWeightInput").value) || 0;
+        const totalWeight = rawTotalWt > 0 ? Math.max(weight, rawTotalWt) : weight;
+        const bait = document.getElementById("catchBaitInput").value.trim();
+
+        const isNight = slot ? (slot.min < slot.solar.sunriseMin || slot.min > slot.solar.sunsetMin) : false;
+
+        state.logs.push({
+          id: "catch_" + Date.now(),
+          locId: loc.id,
+          locName: loc.name,
+          date: state.dateStr,
+          time: formatMinutes(slot ? slot.min : state.minuteOfDay),
+          phase: slot ? slot.phase : "stillwater",
+          score: slot ? slot.score : 50,
+          isNight,
+          species,
+          qty,
+          weight,
+          totalWeight,
+          bait
+        });
+        saveLogs();
+
+        document.getElementById("catchCountInput").value = "1";
+        document.getElementById("catchWeightInput").value = "";
+        document.getElementById("catchTotalWeightInput").value = "";
+        document.getElementById("catchBaitInput").value = "";
+        document.getElementById("logCatchModal").classList.remove("open");
+
+        computeDayModel();
+        renderAll();
+        renderBadgesPage();
+
+        const afterMetrics = computeBadgeMetrics();
+        const newlyUnlocked = BADGE_DEFS.filter(b => b.check(afterMetrics).unlocked && !beforeUnlocked.has(b.id));
+        if (newlyUnlocked.length === 1) {
+          showToast(`🏆 Badge Unlocked: ${newlyUnlocked[0].name}!`);
+        } else if (newlyUnlocked.length > 1) {
+          showToast(`🏆 ${newlyUnlocked.length} Badges Unlocked! (${newlyUnlocked[0].name} +${newlyUnlocked.length - 1})`);
+        } else {
+          showToast(`Logged ${qty}× ${species}!`);
+        }
+      };
+
+      document.getElementById("clearCatchHistoryBtn").onclick = () => {
+        if (!confirm("Clear all logged catches and reset badge progress?")) return;
+        state.logs = [];
+        saveLogs();
+        computeDayModel();
+        renderAll();
+        renderBadgesPage();
+        showToast("Catch history cleared");
+      };
+
+      // Update badge count pill when pins are saved/deleted
+      const origSavePinOnclick = document.getElementById("savePinBtn").onclick;
+      document.getElementById("savePinBtn").onclick = () => {
+        origSavePinOnclick();
+        renderBadgesPage();
+      };
+
+      // Initialize badge pill & grid on load
+      renderBadgesPage();
     });
   </script>
 </body>
