@@ -1109,6 +1109,198 @@
       max-height: 210px;
       overflow-y: auto;
     }
+
+    input[type="time"] {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-river);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="time"]:focus {
+      border-color: var(--whisker-gold);
+    }
+
+    /* Big Achievement Badge Unlock Modal */
+    .achievement-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 14, 22, 0.90);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 2500;
+      overflow: hidden;
+    }
+
+    .achievement-backdrop.open {
+      display: flex;
+      animation: achFadeIn 0.28s ease-out forwards;
+    }
+
+    @keyframes achFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .achievement-card {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      background: radial-gradient(circle at top, #1f5375 0%, #102a3d 65%, #0a1b28 100%);
+      border: 2px solid var(--whisker-gold);
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 0 40px rgba(239, 181, 71, 0.42), 0 18px 40px rgba(0, 0, 0, 0.75);
+      animation: achPopIn 0.48s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+      overflow: hidden;
+    }
+
+    @keyframes achPopIn {
+      0% { transform: scale(0.45) translateY(30px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .achievement-rays {
+      position: absolute;
+      top: -60px;
+      width: 340px;
+      height: 340px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(239, 181, 71, 0.14) 0deg 10deg,
+        transparent 10deg 20deg
+      );
+      border-radius: 50%;
+      pointer-events: none;
+      animation: achSpin 16s linear infinite;
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 15%, transparent 70%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 15%, transparent 70%);
+    }
+
+    @keyframes achSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .achievement-ribbon {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, #d89626, #f7c968, #d89626);
+      color: #0b1e2d;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .achievement-medal-ring {
+      position: relative;
+      z-index: 2;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #245a7d, #0b1e2d);
+      border: 3px solid var(--whisker-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      margin: 4px 0;
+      box-shadow: 0 0 28px rgba(247, 201, 104, 0.6), inset 0 0 14px rgba(239, 181, 71, 0.35);
+      animation: achMedalPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes achMedalPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(247, 201, 104, 0.55), inset 0 0 14px rgba(239, 181, 71, 0.35); }
+      50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(247, 201, 104, 0.85), inset 0 0 18px rgba(239, 181, 71, 0.55); }
+    }
+
+    .achievement-title {
+      position: relative;
+      z-index: 2;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .achievement-desc {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+      max-width: 290px;
+    }
+
+    .achievement-counter {
+      position: relative;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--river-teal);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .achievement-claim-btn {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 4px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f7c968 0%, #e5a32b 100%);
+      border: none;
+      color: #0b1e2d;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(239, 181, 71, 0.4);
+      transition: transform 0.1s ease;
+    }
+
+    .achievement-claim-btn:active {
+      transform: scale(0.97);
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      top: -12px;
+      z-index: 1;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1287,7 +1479,20 @@
         <span>🐟 Log Catfish Catch</span>
         <button type="button" id="closeLogCatchBtn" class="btn">✕</button>
       </div>
-      <div id="logCatchSpotBanner" class="detect-pill">Spot: Ferry Point Bridge</div>
+      <div>
+        <label class="catch-field-label" for="catchLocationSelect">Fishing Location</label>
+        <select id="catchLocationSelect"></select>
+      </div>
+      <div class="catch-modal-grid">
+        <div>
+          <label class="catch-field-label" for="catchDateInput">Session Date</label>
+          <input type="date" id="catchDateInput" />
+        </div>
+        <div>
+          <label class="catch-field-label" for="catchTimeInput">Start Time</label>
+          <input type="time" id="catchTimeInput" step="300" />
+        </div>
+      </div>
       <div class="catch-modal-grid">
         <div>
           <label class="catch-field-label" for="catchSpeciesSelect">Species</label>
@@ -1318,6 +1523,19 @@
         <input type="text" id="catchBaitInput" placeholder="Cut shad, chicken..." maxlength="32" />
       </div>
       <button type="button" id="submitCatchBtn" class="btn btn-gold" style="width:100%; min-height:42px;">Save Catch & Check Badges</button>
+    </div>
+  </div>
+
+  <!-- Big Achievement Unlock Modal -->
+  <div id="achievementModal" class="achievement-backdrop" role="dialog" aria-modal="true" aria-labelledby="achievementTitle">
+    <div id="achievementCard" class="achievement-card">
+      <div class="achievement-rays"></div>
+      <div class="achievement-ribbon">🏆 Achievement Unlocked</div>
+      <div id="achievementIcon" class="achievement-medal-ring">🎣</div>
+      <div id="achievementTitle" class="achievement-title">First Whisker</div>
+      <div id="achievementDesc" class="achievement-desc">Log your first catfish catch.</div>
+      <div id="achievementCounter" class="achievement-counter">Badge 1 of 1</div>
+      <button type="button" id="claimAchievementBtn" class="achievement-claim-btn">Awesome! Claim Badge</button>
     </div>
   </div>
 
@@ -2860,12 +3078,137 @@
         };
       });
 
+      // Big Achievement Unlock Celebration Queue
+      let achievementQueue = [];
+      let achievementTotalBatch = 0;
+
+      function spawnAchievementConfetti() {
+        const card = document.getElementById("achievementCard");
+        if (!card) return;
+        card.querySelectorAll(".confetti-piece").forEach(el => el.remove());
+        const colors = ["#f7c968", "#efb547", "#71c2c2", "#2ecc71", "#f8f1df", "#e06d53"];
+        for (let i = 0; i < 26; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = `${1.4 + Math.random() * 1.3}s`;
+          piece.style.animationDelay = `${Math.random() * 0.25}s`;
+          card.appendChild(piece);
+        }
+      }
+
+      function showNextAchievement() {
+        const modal = document.getElementById("achievementModal");
+        if (achievementQueue.length === 0) {
+          modal.classList.remove("open");
+          return;
+        }
+        const badge = achievementQueue.shift();
+        const currentNum = achievementTotalBatch - achievementQueue.length;
+        document.getElementById("achievementIcon").textContent = badge.icon;
+        document.getElementById("achievementTitle").textContent = badge.name;
+        document.getElementById("achievementDesc").textContent = badge.desc;
+        const counterEl = document.getElementById("achievementCounter");
+        if (achievementTotalBatch > 1) {
+          counterEl.textContent = `New Badge ${currentNum} of ${achievementTotalBatch}`;
+          counterEl.style.display = "block";
+        } else {
+          counterEl.style.display = "none";
+        }
+        document.getElementById("claimAchievementBtn").textContent =
+          achievementQueue.length > 0 ? `Next Badge (${achievementQueue.length} left) →` : "Awesome! Claim Badge";
+
+        modal.classList.remove("open");
+        void modal.offsetWidth; // restart pop-in animation
+        modal.classList.add("open");
+        spawnAchievementConfetti();
+      }
+
+      function celebrateUnlockedBadges(badges) {
+        if (!badges || badges.length === 0) return;
+        achievementQueue = [...badges];
+        achievementTotalBatch = badges.length;
+        showNextAchievement();
+      }
+
+      document.getElementById("claimAchievementBtn").onclick = showNextAchievement;
+      document.getElementById("achievementModal").onclick = e => {
+        if (e.target.id === "achievementModal") showNextAchievement();
+      };
+
+      function populateCatchLocationSelect(selectedId) {
+        const sel = document.getElementById("catchLocationSelect");
+        if (!sel) return;
+        let opts = `<optgroup label="Preset Spots">`;
+        PRESETS.forEach(p => {
+          opts += `<option value="${p.id}">${p.name}</option>`;
+        });
+        opts += `</optgroup>`;
+        if (state.savedPins.length > 0) {
+          opts += `<optgroup label="Saved Pins">`;
+          state.savedPins.forEach(p => {
+            opts += `<option value="${p.id}">${p.name}</option>`;
+          });
+          opts += `</optgroup>`;
+        }
+        sel.innerHTML = opts;
+        sel.value = selectedId || state.selectedLocId || PRESETS[0].id;
+      }
+
+      function minutesToTimeInput(mins) {
+        const wrapped = ((mins % 1440) + 1440) % 1440;
+        const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+        const m = String(wrapped % 60).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+
+      function timeInputToMinutes(str) {
+        if (!str || !str.includes(":")) return state.minuteOfDay;
+        const [h, m] = str.split(":").map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return state.minuteOfDay;
+        return Math.max(0, Math.min(1439, h * 60 + m));
+      }
+
+      function evaluateCatchSlotContext(loc, targetDateStr, min) {
+        const [ty, tm, td] = targetDateStr.split("-").map(Number);
+        const dayStartMs = new Date(ty, tm - 1, td, 0, 0, 0).getTime();
+        const slotMs = dayStartMs + min * 60000;
+        const solar = getSolarTimes(targetDateStr, loc.lat, loc.lon);
+        const isNight = min < solar.sunriseMin || min > solar.sunsetMin;
+
+        let phase = "stillwater";
+        if (loc.isTidal) {
+          const turns = (state.tideEvents && state.tideEvents.length >= 2 && loc.id === state.selectedLocId && targetDateStr === state.dateStr)
+            ? state.tideEvents
+            : generateFallbackTideTurns(targetDateStr);
+          let prevTurn = turns[0];
+          let nextTurn = turns[turns.length - 1];
+          for (let i = 0; i < turns.length - 1; i++) {
+            if (turns[i].timeMs <= slotMs && turns[i + 1].timeMs >= slotMs) {
+              prevTurn = turns[i];
+              nextTurn = turns[i + 1];
+              break;
+            }
+          }
+          phase = (prevTurn.type === "L" && nextTurn.type === "H") ? "incoming" : "outgoing";
+        }
+
+        // Compute score using the forecast model for that location/date/minute
+        const prevLocId = state.selectedLocId;
+        state.selectedLocId = loc.id;
+        const score = evaluateScoreForDateMinute(targetDateStr, min);
+        state.selectedLocId = prevLocId;
+
+        return { phase, score, isNight };
+      }
+
       document.getElementById("openLogCatchModalBtn").onclick = () => {
-        const loc = getActiveLocation();
+        populateCatchLocationSelect(state.selectedLocId);
+        document.getElementById("catchDateInput").value = state.dateStr;
         const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
         const slot = state.daySlots[slotIdx];
-        document.getElementById("logCatchSpotBanner").textContent =
-          `Spot: ${loc.name} · ${state.dateStr} ${formatMinutes(slot ? slot.min : state.minuteOfDay)}`;
+        document.getElementById("catchTimeInput").value = minutesToTimeInput(slot ? slot.min : state.minuteOfDay);
         document.getElementById("logCatchModal").classList.add("open");
       };
 
@@ -2876,9 +3219,11 @@
         const beforeMetrics = computeBadgeMetrics();
         const beforeUnlocked = new Set(BADGE_DEFS.filter(b => b.check(beforeMetrics).unlocked).map(b => b.id));
 
-        const loc = getActiveLocation();
-        const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
-        const slot = state.daySlots[slotIdx];
+        const chosenLocId = document.getElementById("catchLocationSelect").value || state.selectedLocId;
+        const loc = getAllLocations().find(l => l.id === chosenLocId) || getActiveLocation();
+        const chosenDate = document.getElementById("catchDateInput").value || state.dateStr;
+        const chosenMin = timeInputToMinutes(document.getElementById("catchTimeInput").value);
+
         const qty = Math.max(1, Math.min(50, Number(document.getElementById("catchCountInput").value) || 1));
         const species = document.getElementById("catchSpeciesSelect").value;
         const weight = parseFloat(document.getElementById("catchWeightInput").value) || 0;
@@ -2886,17 +3231,17 @@
         const totalWeight = rawTotalWt > 0 ? Math.max(weight, rawTotalWt) : weight;
         const bait = document.getElementById("catchBaitInput").value.trim();
 
-        const isNight = slot ? (slot.min < slot.solar.sunriseMin || slot.min > slot.solar.sunsetMin) : false;
+        const ctx = evaluateCatchSlotContext(loc, chosenDate, chosenMin);
 
         state.logs.push({
           id: "catch_" + Date.now(),
           locId: loc.id,
           locName: loc.name,
-          date: state.dateStr,
-          time: formatMinutes(slot ? slot.min : state.minuteOfDay),
-          phase: slot ? slot.phase : "stillwater",
-          score: slot ? slot.score : 50,
-          isNight,
+          date: chosenDate,
+          time: formatMinutes(chosenMin),
+          phase: ctx.phase,
+          score: ctx.score,
+          isNight: ctx.isNight,
           species,
           qty,
           weight,
@@ -2917,12 +3262,10 @@
 
         const afterMetrics = computeBadgeMetrics();
         const newlyUnlocked = BADGE_DEFS.filter(b => b.check(afterMetrics).unlocked && !beforeUnlocked.has(b.id));
-        if (newlyUnlocked.length === 1) {
-          showToast(`🏆 Badge Unlocked: ${newlyUnlocked[0].name}!`);
-        } else if (newlyUnlocked.length > 1) {
-          showToast(`🏆 ${newlyUnlocked.length} Badges Unlocked! (${newlyUnlocked[0].name} +${newlyUnlocked.length - 1})`);
+        if (newlyUnlocked.length > 0) {
+          celebrateUnlockedBadges(newlyUnlocked);
         } else {
-          showToast(`Logged ${qty}× ${species}!`);
+          showToast(`Logged ${qty}× ${species} at ${loc.name}!`);
         }
       };
 
