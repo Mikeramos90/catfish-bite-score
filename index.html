@@ -2747,7 +2747,7 @@
         }
       }
       peaks.sort((a, b) => a.min - b.min);
-      document.getElementById("peaksRow").innerHTML = peaks.map(p => {
+      if (document.getElementById("peaksRow")) document.getElementById("peaksRow").innerHTML = peaks.map(p => {
         const u = (Math.max(0, Math.min(5, Math.round((p.score / 20) * 4) / 4))).toFixed(2).replace(/\.00$/, "");
         return `
           <div class="peak-chip" data-min="${p.min}">
@@ -3171,19 +3171,26 @@
         );
       }
 
-      const results = await Promise.allSettled(tasks);
-      const anyLive = results.some(r => r.status === "fulfilled" && r.value === true);
-      if (anyLive) {
-        dot.classList.add("live");
-        label.textContent = nwsSucceeded ? "NOAA + NWS LIVE" : "LIVE FEEDS";
-      } else {
+      try {
+        const results = await Promise.allSettled(tasks);
+        const anyLive = results.some(r => r.status === "fulfilled" && r.value === true);
+        dot.classList.remove("live", "offline");
+        if (anyLive) {
+          dot.classList.add("live");
+          label.textContent = nwsSucceeded ? "NOAA + NWS LIVE" : "LIVE FEEDS";
+        } else {
+          dot.classList.add("offline");
+          label.textContent = "LOCAL MODEL";
+        }
+      } catch {
+        dot.classList.remove("live", "offline");
         dot.classList.add("offline");
         label.textContent = "LOCAL MODEL";
       }
 
       computeDayModel();
       renderAll();
-      renderConditionsPage();
+      if (activePage === "conditions") renderConditionsPage();
     }
 
     function renderConditionsPage() {
