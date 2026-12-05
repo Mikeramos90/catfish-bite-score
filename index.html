@@ -1450,7 +1450,7 @@
 
     <!-- Hero Bite Score Card -->
     <div class="card hero-card">
-      <button type="button" id="nextFourBtn" class="btn btn-ff4" title="Jump to next 4+ catfish window across upcoming dates">⏩ Next prime bite window</button>
+      <button type="button" id="nextFourBtn" class="btn btn-ff4" title="Jump to next 4+ catfish window across upcoming dates">⏩ Next Prime Bite Window</button>
       <div class="rating-stage" aria-label="1 to 5 catfish bite rating">
         <div class="rating-top-bar">
           <span id="catfishScaleLabel" class="rating-title">0.00 / 5 Catfish</span>
@@ -1687,7 +1687,24 @@
       </div>
       <div>
         <label class="catch-field-label" for="catchBaitInput">Bait Used</label>
-        <input type="text" id="catchBaitInput" placeholder="Cut shad, chicken..." maxlength="32" />
+        <input type="text" id="catchBaitInput" list="commonBaitOptions" placeholder="Hot dog, chicken, live bait, cut bait..." maxlength="32" />
+        <datalist id="commonBaitOptions">
+          <option value="Hot Dog"></option>
+          <option value="Marinated Chicken"></option>
+          <option value="Live Bait"></option>
+          <option value="Cut Bait"></option>
+          <option value="Dough Bait"></option>
+          <option value="Stinkbait"></option>
+          <option value="Crankbait / Lure"></option>
+        </datalist>
+        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
+          <button type="button" class="btn" data-quick-bait="Hot Dog" style="padding:4px 8px; font-size:10px;">🌭 Hot Dog</button>
+          <button type="button" class="btn" data-quick-bait="Chicken" style="padding:4px 8px; font-size:10px;">🍗 Chicken</button>
+          <button type="button" class="btn" data-quick-bait="Live Bait" style="padding:4px 8px; font-size:10px;">🪱 Live Bait</button>
+          <button type="button" class="btn" data-quick-bait="Cut Bait" style="padding:4px 8px; font-size:10px;">🔪 Cut Bait</button>
+          <button type="button" class="btn" data-quick-bait="Dough Bait" style="padding:4px 8px; font-size:10px;">🧀 Dough/Stink</button>
+          <button type="button" class="btn" data-quick-bait="Crankbait" style="padding:4px 8px; font-size:10px;">🪝 Lure</button>
+        </div>
       </div>
       <button type="button" id="submitCatchBtn" class="btn btn-gold" style="width:100%; min-height:42px;">Save Catch & Check Badges</button>
     </div>
@@ -3416,11 +3433,75 @@
             const prog = Math.max(state.savedPins.length, m.uniqueSpots.size);
             return { unlocked: state.savedPins.length >= 2 || m.uniqueSpots.size >= 3, cur: Math.min(3, prog), target: 3 };
           }
+        },
+        // Common Catfish Bait Badges
+        {
+          id: "bait_hot_dog",
+          icon: "🌭",
+          name: "Hot Dog Hustler",
+          desc: "Log a catfish caught on hot dogs.",
+          check: m => ({ unlocked: m.baitCounts.hotDog >= 1, cur: Math.min(1, m.baitCounts.hotDog), target: 1 })
+        },
+        {
+          id: "bait_chicken",
+          icon: "🍗",
+          name: "Chicken Chucker",
+          desc: "Log a catfish caught on chicken (including Kool-Aid, garlic, or marinated chicken).",
+          check: m => ({ unlocked: m.baitCounts.chicken >= 1, cur: Math.min(1, m.baitCounts.chicken), target: 1 })
+        },
+        {
+          id: "bait_live",
+          icon: "🪱",
+          name: "Live Bait Pro",
+          desc: "Log a catfish caught on live bait (bluegill, perch, minnows, shiners, or nightcrawlers).",
+          check: m => ({ unlocked: m.baitCounts.live >= 1, cur: Math.min(1, m.baitCounts.live), target: 1 })
+        },
+        {
+          id: "bait_cut",
+          icon: "🔪",
+          name: "Cut Bait Butcher",
+          desc: "Log a catfish caught on cut bait (shad, herring, skipjack, bluegill, or bream).",
+          check: m => ({ unlocked: m.baitCounts.cut >= 1, cur: Math.min(1, m.baitCounts.cut), target: 1 })
+        },
+        {
+          id: "bait_dough_stink",
+          icon: "🧀",
+          name: "Stink & Dough Master",
+          desc: "Log a catfish caught on dough bait, dip bait, punch bait, or stinkbait.",
+          check: m => ({ unlocked: m.baitCounts.doughStink >= 1, cur: Math.min(1, m.baitCounts.doughStink), target: 1 })
+        },
+        {
+          id: "bait_lure_crank",
+          icon: "🪝",
+          name: "Artificial & Plugs",
+          desc: "Log a catfish caught on artificial lures, crankbaits, jigs, spoons, or soft plastics.",
+          check: m => ({ unlocked: m.baitCounts.artificial >= 1, cur: Math.min(1, m.baitCounts.artificial), target: 1 })
+        },
+        {
+          id: "bait_variety",
+          icon: "🎒",
+          name: "Tackle Box Versatility",
+          desc: "Catch catfish using 3 or more distinct bait types.",
+          check: m => ({ unlocked: m.baitCategoriesSet.size >= 3, cur: Math.min(3, m.baitCategoriesSet.size), target: 3 })
         }
       ];
 
       let badgeFilter = "all";
       let activePage = "forecast";
+
+      function classifyBait(rawBait) {
+        const b = String(rawBait || "").toLowerCase().trim();
+        if (!b) return null;
+        const matched = new Set();
+        if (/hot\s*dog|wiener|frank|sausage|spam|bologna|hotdog/.test(b)) matched.add("hotDog");
+        if (/chicken|gizzard|liver|poultry|kool/.test(b)) matched.add("chicken");
+        if (/live|minnow|shiner|worm|crawler|leech|cricket|roach/.test(b)) matched.add("live");
+        if (/cut|shad|herring|skipjack|mackerel|mullet|bream|bluegill|perch|chunk|strip|belly|head/.test(b)) matched.add("cut");
+        if (/dough|stink|dip|punch|cheese|blood|liver\s*bait|paste|catfish\s*bait/.test(b)) matched.add("doughStink");
+        if (/crank|lure|jig|spoon|plastic|swimbait|spinner|plug|artif|grub|worm\s*lure/.test(b)) matched.add("artificial");
+        if (matched.size === 0) matched.add("other_" + b);
+        return matched;
+      }
 
       function computeBadgeMetrics() {
         let totalFish = 0;
@@ -3431,6 +3512,15 @@
         let hasOutgoing = false;
         const speciesSet = new Set();
         const uniqueSpots = new Set();
+        const baitCategoriesSet = new Set();
+        const baitCounts = {
+          hotDog: 0,
+          chicken: 0,
+          live: 0,
+          cut: 0,
+          doughStink: 0,
+          artificial: 0
+        };
         const fishByDate = {};
         const weightByDate = {};
 
@@ -3440,6 +3530,16 @@
           totalFish += qty;
           if (entry.locId) uniqueSpots.add(entry.locId);
           if (entry.species) speciesSet.add(entry.species);
+
+          const matchedBaits = classifyBait(entry.bait);
+          if (matchedBaits) {
+            matchedBaits.forEach(tag => {
+              baitCategoriesSet.add(tag);
+              if (Object.prototype.hasOwnProperty.call(baitCounts, tag)) {
+                baitCounts[tag] += qty;
+              }
+            });
+          }
 
           const wt = Number(entry.weight) || 0;
           if (wt > maxWeight) maxWeight = wt;
@@ -3472,14 +3572,17 @@
           hasIncoming,
           hasOutgoing,
           speciesSet,
-          uniqueSpots
+          uniqueSpots,
+          baitCounts,
+          baitCategoriesSet
         };
       }
 
       function getAnglerRank(unlockedCount) {
-        if (unlockedCount >= 18) return "Master Whisker Legend";
-        if (unlockedCount >= 14) return "River Trophy Captain";
-        if (unlockedCount >= 9) return "Channel & Blue Specialist";
+        const total = BADGE_DEFS.length;
+        if (unlockedCount >= total) return "Master Whisker Legend";
+        if (unlockedCount >= Math.round(total * 0.75)) return "River Trophy Captain";
+        if (unlockedCount >= Math.round(total * 0.45)) return "Channel & Blue Specialist";
         if (unlockedCount >= 4) return "Scent-Chute Regular";
         return "Bank Rookie";
       }
@@ -3736,6 +3839,16 @@
         const weight = parseFloat(document.getElementById("catchWeightInput").value) || 0;
         const rawTotalWt = parseFloat(document.getElementById("catchTotalWeightInput").value) || 0;
         const totalWeight = rawTotalWt > 0 ? Math.max(weight, rawTotalWt) : weight;
+                document.querySelectorAll("[data-quick-bait]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const inp = document.getElementById("catchBaitInput");
+            if (inp) {
+              inp.value = btn.getAttribute("data-quick-bait") || "";
+              inp.focus();
+            }
+          });
+        });
+
         const bait = document.getElementById("catchBaitInput").value.trim();
 
         const ctx = evaluateCatchSlotContext(loc, chosenDate, chosenMin);
