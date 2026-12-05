@@ -514,6 +514,181 @@
     .peak-time { font-size: 11px; font-weight: 800; color: var(--text-primary); }
     .peak-score { font-size: 10px; font-weight: 700; color: var(--whisker-bright); margin-top: 2px; }
 
+    /* Overall Day Score Summary */
+    .day-score-bar {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(24, 66, 94, 0.92), rgba(11, 30, 45, 0.96));
+      border: 1px solid rgba(239, 181, 71, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-score-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-score-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--river-teal);
+    }
+
+    .day-score-main {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+    }
+
+    .day-score-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .day-tier-pill {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(239, 181, 71, 0.16);
+      border: 1px solid rgba(239, 181, 71, 0.45);
+      color: var(--whisker-bright);
+    }
+
+    .day-score-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* 7-Day Forward Look Card */
+    .seven-day-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seven-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seven-day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .seven-day-row {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .seven-day-row:hover {
+      border-color: var(--whisker-gold);
+    }
+
+    .seven-day-row:active {
+      transform: scale(0.99);
+    }
+
+    .seven-day-row.selected-day {
+      border-color: var(--whisker-gold);
+      background: rgba(239, 181, 71, 0.12);
+    }
+
+    .sday-date-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .sday-dow {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .sday-md {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sday-meter-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sday-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .sday-bar-bg {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #14364d;
+      overflow: hidden;
+    }
+
+    .sday-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .sday-score-col {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+
+    .sday-fish {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+    }
+
+    .sday-pts {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--river-teal);
+    }
+
     /* River Wave Strip */
     .river-wave-strip {
       position: absolute;
@@ -1461,6 +1636,17 @@
 
       <div id="heroSubtitle" class="hero-subtitle">Calculating river conditions...</div>
       <div id="heroMeta" class="hero-meta">Moon --% · Sunset --:--</div>
+
+      <div id="overallDayScoreBar" class="day-score-bar" aria-label="Overall Day Score">
+        <div class="day-score-left">
+          <span class="day-score-kicker">Overall Day Score</span>
+          <span id="overallDayScoreVal" class="day-score-main">-- / 5 Fish (--/100)</span>
+        </div>
+        <div class="day-score-right">
+          <span id="overallDayTierBadge" class="day-tier-pill">Evaluating</span>
+          <span id="overallDayBestWindow" class="day-score-sub">Best window --:--</span>
+        </div>
+      </div>
       <div id="weatherStrip" class="weather-strip" aria-label="Current spot weather">
         <div class="wx-main">
           <span id="wxIcon">🌡️</span>
@@ -1497,6 +1683,15 @@
         <path d="M0 6 Q 45 0, 90 6 T 180 6 T 270 6 T 360 6 T 450 6 T 540 6 T 630 6 T 720 6"
               fill="none" stroke="#71c2c2" stroke-width="2.5" />
       </svg>
+    </div>
+
+    <!-- 7-Day Forward Look -->
+    <div class="card seven-day-card" aria-label="7-Day Forward Look">
+      <div class="seven-day-head">
+        <span class="section-label" style="margin-bottom:0;">7-Day Forward Look</span>
+        <span id="sevenDaySpotLabel" class="hero-meta" style="margin-top:0;">Tap a day to preview</span>
+      </div>
+      <div id="sevenDayList" class="seven-day-list"></div>
     </div>
     </div><!-- /#forecastPage -->
 
@@ -2258,6 +2453,246 @@
       return { label: "LOCKJAW / SLACK", color: "#e06d53" };
     }
 
+    function computeDayScoreSummary(slots, loc, dateStr) {
+      if (!slots || slots.length === 0) {
+        return { overallScore: 0, fishUnits: "0", tier: "Slow Day", bestMin: 0, peakScore: 0, avgScore: 0 };
+      }
+      const scores = slots.map(s => Number(s.score) || 0);
+      const peakSlot = slots.reduce((best, cur) => (cur.score > best.score ? cur : best), slots[0]);
+      const peakScore = peakSlot.score;
+      const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+
+      // Best 2-hour (24 x 5-min) rolling window average
+      let bestPrimeAvg = peakScore;
+      const winLen = Math.min(24, scores.length);
+      for (let i = 0; i <= scores.length - winLen; i++) {
+        let sum = 0;
+        for (let j = i; j < i + winLen; j++) sum += scores[j];
+        const wAvg = sum / winLen;
+        if (wAvg > bestPrimeAvg) bestPrimeAvg = wAvg;
+      }
+
+      // Weighted overall day score: 40% peak slot + 35% best 2h window + 25% full-day average
+      const overallScore = Math.max(0, Math.min(100, Math.round(
+        peakScore * 0.40 + bestPrimeAvg * 0.35 + avgScore * 0.25
+      )));
+      const unitsNum = Math.max(0, Math.min(5, Math.round((overallScore / 20) * 4) / 4));
+      const fishUnits = unitsNum.toFixed(2).replace(/\.00$/, "");
+
+      let tier = "Slow Day";
+      if (overallScore >= 80) tier = "Prime Day";
+      else if (overallScore >= 62) tier = "Strong Day";
+      else if (overallScore >= 42) tier = "Fair Day";
+
+      return {
+        overallScore,
+        fishUnits,
+        tier,
+        bestMin: peakSlot.min,
+        peakScore,
+        avgScore
+      };
+    }
+
+    function computeSlotsForDate(loc, targetDateStr) {
+      const [y, m, d] = targetDateStr.split("-").map(Number);
+      const dayStartMs = new Date(y, m - 1, d, 0, 0, 0).getTime();
+      const month = m;
+      const solar = getSolarTimes(targetDateStr, loc.lat, loc.lon);
+      const moon = getMoonPhaseAndWindows(targetDateStr, loc.lon);
+      const bias = getLocationBias(loc.id);
+
+      const useLiveTurns = (
+        targetDateStr === state.dateStr &&
+        loc.id === state.selectedLocId &&
+        Array.isArray(state.tideEvents) &&
+        state.tideEvents.length >= 2
+      );
+      const turns = useLiveTurns ? state.tideEvents : generateFallbackTideTurns(targetDateStr);
+
+      const isLateFallWinter = month === 11 || month === 12 || month === 1 || month === 2;
+      const isShoulder = month === 3 || month === 4 || month === 9 || month === 10;
+
+      const slots = [];
+      for (let min = 0; min < 1440; min += 5) {
+        const slotMs = dayStartMs + min * 60000;
+        const hourIdx = Math.floor(min / 60);
+
+        let windShiftMin = 0;
+        if (targetDateStr === state.dateStr && state.windSeries && state.windSeries[hourIdx]) {
+          const w = state.windSeries[hourIdx];
+          const rad = ((w.dir - loc.axisDeg) * Math.PI) / 180;
+          windShiftMin = Math.max(-25, Math.min(25, Math.round(Math.cos(rad) * w.speed * 1.1)));
+        }
+
+        let tidePts = 26;
+        let slackMult = 1.0;
+        let phase = "stillwater";
+        let phaseLabel = "Stillwater";
+
+        if (loc.isTidal) {
+          const shiftedMs = slotMs - windShiftMin * 60000;
+          let prevTurn = turns[0];
+          let nextTurn = turns[turns.length - 1];
+          for (let i = 0; i < turns.length - 1; i++) {
+            if (turns[i].timeMs <= shiftedMs && turns[i + 1].timeMs >= shiftedMs) {
+              prevTurn = turns[i];
+              nextTurn = turns[i + 1];
+              break;
+            }
+          }
+          const span = Math.max(1, nextTurn.timeMs - prevTurn.timeMs);
+          const progress = Math.max(0, Math.min(1, (shiftedMs - prevTurn.timeMs) / span));
+          const flowStrength = Math.sin(progress * Math.PI);
+          const isIncoming = prevTurn.type === "L" && nextTurn.type === "H";
+          phase = isIncoming ? "incoming" : "outgoing";
+          phaseLabel = isIncoming ? "Incoming Scent Flow" : "Outgoing Tide Pull";
+
+          if (flowStrength < 0.14) {
+            slackMult = 0.72;
+            tidePts = 8;
+          } else {
+            const mult = isIncoming ? bias.inMult : bias.outMult;
+            tidePts = Math.min(36, Math.round((14 + flowStrength * 22) * mult));
+          }
+        } else {
+          const distSunrise = Math.abs(min - solar.sunriseMin);
+          const distSunset = Math.abs(min - solar.sunsetMin);
+          const dawnDuskBoost = Math.exp(-Math.pow(Math.min(distSunrise, distSunset) / 75, 2));
+          tidePts = Math.round(18 + dawnDuskBoost * 16);
+        }
+
+        let baroPts = 14;
+        if (targetDateStr === state.dateStr && state.pressureSeries && state.pressureSeries.length >= 2) {
+          const curP = state.pressureSeries[hourIdx] != null ? state.pressureSeries[hourIdx] : 1015;
+          const prevP = state.pressureSeries[Math.max(0, hourIdx - 3)] != null ? state.pressureSeries[Math.max(0, hourIdx - 3)] : curP;
+          const delta3h = curP - prevP;
+          if (delta3h <= -2.5) baroPts = 22;
+          else if (delta3h < -0.5) baroPts = 18;
+          else if (delta3h > 3.0) baroPts = 9;
+          else baroPts = 14;
+        }
+
+        const isNight = min < solar.sunriseMin || min > solar.sunsetMin;
+        const nearSunrise = Math.abs(min - solar.sunriseMin) <= 65;
+        const nearSunset = Math.abs(min - solar.sunsetMin) <= 65;
+        let lightPts = isNight ? 14 : 8;
+        if (nearSunrise || nearSunset) lightPts += 5;
+
+        let solunarPts = 4;
+        for (const w of moon.windows) {
+          const dMin = Math.abs(min - w.centerMin);
+          if (dMin <= w.halfSpanMin) {
+            const strength = 1 - dMin / w.halfSpanMin;
+            solunarPts = Math.max(solunarPts, Math.round(strength * (w.major ? 14 : 9)));
+          }
+        }
+
+        let usgsPts = 4;
+        if (loc.isTidal) {
+          usgsPts = phase === "incoming" ? 7 : 5;
+        } else {
+          usgsPts = 6;
+        }
+
+        const seasonPts = isLateFallWinter ? 4 : (isShoulder ? 8 : 11);
+        const bonusPts = (isNight && tidePts >= 22) ? 4 : 0;
+        const rawSum = tidePts + baroPts + lightPts + solunarPts + usgsPts + seasonPts + bonusPts;
+        const score = Math.max(0, Math.min(100, Math.round(Math.min(100, rawSum) * slackMult)));
+
+        slots.push({ min, score, phase, phaseLabel, slackMult, solar, moon });
+      }
+      return slots;
+    }
+
+    function computeSevenDayLook(loc, startDateStr) {
+      const [sy, sm, sd] = startDateStr.split("-").map(Number);
+      const baseDt = new Date(sy, sm - 1, sd);
+      const days = [];
+      const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const monNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      for (let offset = 0; offset < 7; offset++) {
+        const dt = new Date(baseDt.getFullYear(), baseDt.getMonth(), baseDt.getDate() + offset);
+        const ds = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const slots = (ds === state.dateStr && loc.id === state.selectedLocId && state.daySlots && state.daySlots.length === 288)
+          ? state.daySlots
+          : computeSlotsForDate(loc, ds);
+        const summary = computeDayScoreSummary(slots, loc, ds);
+        days.push({
+          dateStr: ds,
+          dowLabel: offset === 0 ? "Today" : dowNames[dt.getDay()],
+          mdLabel: `${monNames[dt.getMonth()]} ${dt.getDate()}`,
+          ...summary
+        });
+      }
+      return days;
+    }
+
+    function renderOverallDayScore(loc) {
+      const summary = computeDayScoreSummary(state.daySlots, loc, state.dateStr);
+      const valEl = document.getElementById("overallDayScoreVal");
+      const tierEl = document.getElementById("overallDayTierBadge");
+      const bestEl = document.getElementById("overallDayBestWindow");
+
+      if (valEl) valEl.textContent = `${summary.fishUnits} / 5 Fish (${summary.overallScore}/100)`;
+      if (tierEl) tierEl.textContent = summary.tier;
+      if (bestEl) bestEl.textContent = `Peak ${formatMinutes(summary.bestMin)}`;
+    }
+
+    function renderSevenDayLook(loc) {
+      const listEl = document.getElementById("sevenDayList");
+      const spotLbl = document.getElementById("sevenDaySpotLabel");
+      if (!listEl) return;
+      if (spotLbl) spotLbl.textContent = `${loc.name.split(" (")[0]} · Tap day`;
+
+      const days = computeSevenDayLook(loc, state.dateStr);
+      listEl.innerHTML = days.map(d => {
+        const tierInfo = getTierInfo(d.overallScore);
+        const isSel = d.dateStr === state.dateStr;
+        return `
+          <div class="seven-day-row ${isSel ? "selected-day" : ""}" data-date="${d.dateStr}" data-best-min="${d.bestMin}">
+            <div class="sday-date-col">
+              <span class="sday-dow">${d.dowLabel}</span>
+              <span class="sday-md">${d.mdLabel}</span>
+            </div>
+            <div class="sday-meter-col">
+              <div class="sday-top-line">
+                <span style="color:${tierInfo.color}; font-weight:800;">${d.tier}</span>
+                <span>Peak ${formatMinutes(d.bestMin)}</span>
+              </div>
+              <div class="sday-bar-bg">
+                <div class="sday-bar-fill" style="width:${d.overallScore}%; background:${tierInfo.color};"></div>
+              </div>
+            </div>
+            <div class="sday-score-col">
+              <span class="sday-fish">${d.fishUnits} / 5</span>
+              <span class="sday-pts">${d.overallScore}/100</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll(".seven-day-row").forEach(row => {
+        row.onclick = () => {
+          const pickedDate = row.getAttribute("data-date");
+          const bestMin = Number(row.getAttribute("data-best-min"));
+          if (!pickedDate) return;
+          state.dateStr = pickedDate;
+          if (!Number.isNaN(bestMin)) {
+            state.minuteOfDay = bestMin;
+            const slider = document.getElementById("timeSlider");
+            if (slider) slider.value = state.minuteOfDay;
+          }
+          const dp = document.getElementById("datePicker");
+          if (dp) dp.value = state.dateStr;
+          computeDayModel();
+          renderAll();
+          fetchLiveFeeds();
+          showToast(`Loaded ${pickedDate} · Peak ${formatMinutes(state.minuteOfDay)}`);
+        };
+      });
+    }
+
     function renderAll() {
       const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
       const slot = state.daySlots[slotIdx];
@@ -2331,6 +2766,8 @@
 
       // Bias & Logs (guarded in case logger UI is removed)
       const loc = getActiveLocation();
+      renderOverallDayScore(loc);
+      renderSevenDayLook(loc);
       const bias = getLocationBias(loc.id);
       const biasSummaryEl = document.getElementById("biasSummary");
       if (biasSummaryEl) {
