@@ -820,17 +820,17 @@
       left: 50%;
       transform: translateX(-50%);
       bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      width: calc(100% - 24px);
+      width: calc(100% - 20px);
       max-width: 440px;
       z-index: 900;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       background: rgba(11, 30, 45, 0.96);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border-river);
       border-radius: 14px;
-      padding: 5px;
+      padding: 4px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
@@ -838,16 +838,148 @@
       background: transparent;
       border: 1px solid transparent;
       border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-secondary);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       transition: all 0.15s ease;
+    }
+
+    /* Leaderboard Page */
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+    }
+
+    .lb-row.rank-1 {
+      background: linear-gradient(135deg, rgba(239, 181, 71, 0.2), rgba(11, 30, 45, 0.96));
+      border-color: rgba(239, 181, 71, 0.7);
+      box-shadow: 0 3px 12px rgba(239, 181, 71, 0.16);
+    }
+
+    .lb-row.rank-2 {
+      border-color: rgba(172, 181, 180, 0.55);
+    }
+
+    .lb-row.rank-3 {
+      border-color: rgba(224, 109, 83, 0.55);
+    }
+
+    .lb-rank-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-river);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+      flex-shrink: 0;
+    }
+
+    .lb-row.rank-1 .lb-rank-badge {
+      border-color: var(--whisker-gold);
+      font-size: 18px;
+    }
+
+    .lb-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lb-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-row.rank-1 .lb-name {
+      color: var(--whisker-bright);
+    }
+
+    .lb-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-metrics {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lb-primary-stat {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+    }
+
+    .lb-secondary-stat {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--river-teal);
+    }
+
+    .angler-roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .angler-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .angler-chip button {
+      background: none;
+      border: none;
+      color: #f5a08c;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
     }
 
     .nav-tab.active {
@@ -1606,11 +1738,63 @@
       </div>
     </div><!-- /#badgesPage -->
 
+    <!-- PAGE: ANGLER LEADERBOARD -->
+    <div id="leaderboardPage" class="page-view" aria-label="Angler Leaderboard">
+      <div class="badges-hero">
+        <div class="rank-row">
+          <div>
+            <div id="lbTopLeaderTitle" class="rank-title">Angler Leaderboard</div>
+            <div id="lbSummarySub" class="rank-sub">Track & compare catches across saved anglers</div>
+          </div>
+          <button type="button" id="lbLogCatchBtn" class="btn btn-gold">+ Log Catch</button>
+        </div>
+
+        <div class="rank-stats-grid">
+          <div class="stat-box">
+            <div id="lbStatAnglers" class="stat-val">1</div>
+            <div class="stat-lbl">Anglers</div>
+          </div>
+          <div class="stat-box">
+            <div id="lbStatTotalFish" class="stat-val">0</div>
+            <div class="stat-lbl">Crew Fish</div>
+          </div>
+          <div class="stat-box">
+            <div id="lbStatBiggestPb" class="stat-val">--</div>
+            <div class="stat-lbl">Top PB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="badge-filter-row" role="tablist" aria-label="Sort leaderboard">
+        <button type="button" class="filter-chip active" data-lb-sort="fish">🐟 Most Fish</button>
+        <button type="button" class="filter-chip" data-lb-sort="pb">⚖️ Biggest PB</button>
+        <button type="button" class="filter-chip" data-lb-sort="weight">🧺 Total Lbs</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span class="section-label" style="margin-bottom:0;">Standings</span>
+          <span id="lbSortHint" class="hero-meta" style="margin-top:0;">Sorted by total catfish</span>
+        </div>
+        <div id="leaderboardList" class="lb-list"></div>
+      </div>
+
+      <div class="card">
+        <span class="section-label">Saved Anglers Roster</span>
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:6px; margin-bottom:8px;">
+          <input type="text" id="newAnglerNameInput" placeholder="Add angler name (e.g., Mike, Don)" maxlength="24" />
+          <button type="button" id="addAnglerRosterBtn" class="btn btn-gold">+ Save</button>
+        </div>
+        <div id="savedAnglersChips" class="angler-roster-chips"></div>
+      </div>
+    </div><!-- /#leaderboardPage -->
+
     <!-- Bottom App Page Navigation (above Android system bar) -->
     <nav class="page-nav" aria-label="App pages">
       <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Forecast</button>
-      <button type="button" id="tabConditionsBtn" class="nav-tab">🌊 Conditions</button>
-      <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/18</span></button>
+      <button type="button" id="tabConditionsBtn" class="nav-tab">🌊 Cond.</button>
+      <button type="button" id="tabLeaderboardBtn" class="nav-tab">🏅 Board</button>
+      <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/25</span></button>
     </nav>
 
   </div>
@@ -1647,6 +1831,14 @@
       <div class="modal-head">
         <span>🐟 Log Catfish Catch</span>
         <button type="button" id="closeLogCatchBtn" class="btn">✕</button>
+      </div>
+      <div>
+        <label class="catch-field-label" for="catchAnglerSelect">Angler Name</label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px; align-items:center;">
+          <select id="catchAnglerSelect" aria-label="Choose saved angler"></select>
+          <input type="text" id="catchAnglerInput" placeholder="Or type name..." maxlength="24" />
+          <button type="button" id="saveCatchAnglerBtn" class="btn btn-gold" title="Save angler name to roster">Save</button>
+        </div>
       </div>
       <div>
         <label class="catch-field-label" for="catchLocationSelect">Fishing Location</label>
@@ -1764,6 +1956,8 @@
 
     const STORAGE_PINS_KEY = "catfish_saved_pins_v1";
     const STORAGE_LOGS_KEY = "catfish_bite_logs_v1";
+    const STORAGE_ANGLERS_KEY = "catfish_saved_anglers_v1";
+    const STORAGE_LAST_ANGLER_KEY = "catfish_last_angler_v1";
 
     let state = {
       selectedLocId: "ferry_point",
@@ -1772,6 +1966,8 @@
       catchQty: 1,
       savedPins: loadSavedPins(),
       logs: loadLogs(),
+      savedAnglers: loadSavedAnglers(),
+      lastAngler: loadLastAngler(),
       liveStatus: "offline",
       tideEvents: [],
       baroSeries: null,
@@ -1820,6 +2016,65 @@
 
     function saveLogs() {
       localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(state.logs));
+    }
+
+    function normalizeAnglerName(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    }
+
+    function loadSavedAnglers() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_ANGLERS_KEY));
+        const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY)) || [];
+        const set = new Set(["Mike"]);
+        if (Array.isArray(stored)) {
+          stored.forEach(n => {
+            const clean = normalizeAnglerName(n);
+            if (clean) set.add(clean);
+          });
+        }
+        logs.forEach(l => {
+          const clean = normalizeAnglerName(l && l.angler);
+          if (clean) set.add(clean);
+        });
+        return Array.from(set);
+      } catch {
+        return ["Mike"];
+      }
+    }
+
+    function saveSavedAnglers() {
+      localStorage.setItem(STORAGE_ANGLERS_KEY, JSON.stringify(state.savedAnglers));
+    }
+
+    function loadLastAngler() {
+      try {
+        return normalizeAnglerName(localStorage.getItem(STORAGE_LAST_ANGLER_KEY)) || "Mike";
+      } catch {
+        return "Mike";
+      }
+    }
+
+    function saveLastAngler(name) {
+      const clean = normalizeAnglerName(name) || "Mike";
+      state.lastAngler = clean;
+      try {
+        localStorage.setItem(STORAGE_LAST_ANGLER_KEY, clean);
+      } catch {}
+    }
+
+    function ensureAnglerSaved(rawName) {
+      const clean = normalizeAnglerName(rawName);
+      if (!clean) return null;
+      const existing = state.savedAnglers.find(a => a.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        saveLastAngler(existing);
+        return existing;
+      }
+      state.savedAnglers.push(clean);
+      saveSavedAnglers();
+      saveLastAngler(clean);
+      return clean;
     }
 
     function getAllLocations() {
@@ -3649,6 +3904,7 @@
           historyEl.innerHTML = `<div class="hero-meta" style="padding: 8px 0;">No catches logged yet. Tap "+ Log Catch" to start unlocking badges!</div>`;
         } else {
           historyEl.innerHTML = catchLogs.slice(0, 12).map(item => {
+            const anglerName = normalizeAnglerName(item.angler) || "Mike";
             const wtStr = item.weight ? ` · PB ${item.weight} lb` : "";
             const totWtStr = item.totalWeight && item.totalWeight !== item.weight ? ` · Haul ${item.totalWeight} lb` : "";
             const baitStr = item.bait ? ` · ${item.bait}` : "";
@@ -3656,10 +3912,188 @@
               <div class="pin-item">
                 <div class="pin-item-info" style="cursor:default;">
                   <div class="pin-item-name">${item.qty}× ${item.species || "Catfish"}${wtStr}${totWtStr}</div>
-                  <div class="pin-item-sub">${item.locName || "River Spot"} · ${item.date || ""} ${item.time || ""}${baitStr}</div>
+                  <div class="pin-item-sub">🎣 ${anglerName} · ${item.locName || "River Spot"} · ${item.date || ""} ${item.time || ""}${baitStr}</div>
                 </div>
               </div>`;
           }).join("");
+        }
+      }
+
+      let leaderboardSort = "fish";
+
+      function populateCatchAnglerSelect(preferredName) {
+        const sel = document.getElementById("catchAnglerSelect");
+        if (!sel) return;
+        const anglers = state.savedAnglers && state.savedAnglers.length > 0 ? state.savedAnglers : ["Mike"];
+        sel.innerHTML = anglers.map(name => `<option value="${name}">${name}</option>`).join("") +
+          `<option value="__new__">+ New Angler...</option>`;
+        const target = preferredName || state.lastAngler || anglers[0];
+        const match = anglers.find(a => a.toLowerCase() === String(target).toLowerCase());
+        if (match) {
+          sel.value = match;
+        } else {
+          sel.value = anglers[0];
+        }
+      }
+
+      function renderLeaderboardPage() {
+        const anglersMap = new Map();
+        (state.savedAnglers || ["Mike"]).forEach(name => {
+          const clean = normalizeAnglerName(name);
+          if (!clean) return;
+          anglersMap.set(clean.toLowerCase(), {
+            name: clean,
+            totalFish: 0,
+            maxPb: 0,
+            totalWeight: 0,
+            sessions: 0,
+            spotCounts: {}
+          });
+        });
+
+        let crewTotalFish = 0;
+        let crewTopPb = 0;
+
+        (state.logs || []).forEach(entry => {
+          const qty = Number(entry.qty) || 0;
+          if (qty <= 0) return;
+          const cleanName = normalizeAnglerName(entry.angler) || "Mike";
+          const key = cleanName.toLowerCase();
+          if (!anglersMap.has(key)) {
+            anglersMap.set(key, {
+              name: cleanName,
+              totalFish: 0,
+              maxPb: 0,
+              totalWeight: 0,
+              sessions: 0,
+              spotCounts: {}
+            });
+          }
+          const rec = anglersMap.get(key);
+          const wt = Number(entry.weight) || 0;
+          const haulWt = entry.totalWeight != null && Number(entry.totalWeight) > 0
+            ? Number(entry.totalWeight)
+            : wt;
+
+          rec.totalFish += qty;
+          rec.sessions += 1;
+          if (wt > rec.maxPb) rec.maxPb = wt;
+          rec.totalWeight += haulWt;
+
+          const spot = entry.locName || "River Spot";
+          rec.spotCounts[spot] = (rec.spotCounts[spot] || 0) + qty;
+
+          crewTotalFish += qty;
+          if (wt > crewTopPb) crewTopPb = wt;
+        });
+
+        const rows = Array.from(anglersMap.values());
+        rows.sort((a, b) => {
+          if (leaderboardSort === "pb") {
+            return (b.maxPb - a.maxPb) || (b.totalFish - a.totalFish) || a.name.localeCompare(b.name);
+          }
+          if (leaderboardSort === "weight") {
+            return (b.totalWeight - a.totalWeight) || (b.totalFish - a.totalFish) || a.name.localeCompare(b.name);
+          }
+          return (b.totalFish - a.totalFish) || (b.maxPb - a.maxPb) || a.name.localeCompare(b.name);
+        });
+
+        const statAnglersEl = document.getElementById("lbStatAnglers");
+        const statFishEl = document.getElementById("lbStatTotalFish");
+        const statPbEl = document.getElementById("lbStatBiggestPb");
+        if (statAnglersEl) statAnglersEl.textContent = rows.length;
+        if (statFishEl) statFishEl.textContent = crewTotalFish;
+        if (statPbEl) statPbEl.textContent = crewTopPb > 0 ? `${crewTopPb} lb` : "--";
+
+        const leaderTitleEl = document.getElementById("lbTopLeaderTitle");
+        const leaderSubEl = document.getElementById("lbSummarySub");
+        if (leaderTitleEl && leaderSubEl) {
+          if (rows.length > 0 && rows[0].totalFish > 0) {
+            leaderTitleEl.textContent = `🥇 ${rows[0].name} Leads`;
+            leaderSubEl.textContent = `${rows[0].totalFish} catfish · PB ${rows[0].maxPb > 0 ? rows[0].maxPb + " lb" : "--"} · ${Math.round(rows[0].totalWeight * 10) / 10} lbs total`;
+          } else {
+            leaderTitleEl.textContent = "Angler Leaderboard";
+            leaderSubEl.textContent = "Log catches with an angler name to rank your crew";
+          }
+        }
+
+        const sortHintEl = document.getElementById("lbSortHint");
+        if (sortHintEl) {
+          sortHintEl.textContent = leaderboardSort === "pb"
+            ? "Sorted by biggest PB"
+            : leaderboardSort === "weight"
+              ? "Sorted by total haul weight"
+              : "Sorted by total catfish";
+        }
+
+        const listEl = document.getElementById("leaderboardList");
+        if (listEl) {
+          if (rows.length === 0) {
+            listEl.innerHTML = `<div class="hero-meta" style="padding:8px 0;">No anglers saved yet. Add an angler below or log a catch!</div>`;
+          } else {
+            listEl.innerHTML = rows.map((r, idx) => {
+              const rank = idx + 1;
+              const rankIcon = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+              const rankClass = rank <= 3 ? `rank-${rank}` : "";
+              const topSpotEntry = Object.entries(r.spotCounts).sort((a, b) => b[1] - a[1])[0];
+              const spotText = topSpotEntry ? `Top: ${topSpotEntry[0].split(" (")[0]}` : "No catches yet";
+              const pbText = r.maxPb > 0 ? `PB ${r.maxPb} lb` : "PB --";
+              const haulText = `${Math.round(r.totalWeight * 10) / 10} lbs`;
+
+              let primaryVal = `${r.totalFish} Fish`;
+              let secondaryVal = `${pbText} · ${haulText}`;
+              if (leaderboardSort === "pb") {
+                primaryVal = r.maxPb > 0 ? `${r.maxPb} lb PB` : "-- lb";
+                secondaryVal = `${r.totalFish} Fish · ${haulText}`;
+              } else if (leaderboardSort === "weight") {
+                primaryVal = haulText;
+                secondaryVal = `${r.totalFish} Fish · ${pbText}`;
+              }
+
+              return `
+                <div class="lb-row ${rankClass}">
+                  <div class="lb-rank-badge">${rankIcon}</div>
+                  <div class="lb-info">
+                    <div class="lb-name">${r.name}</div>
+                    <div class="lb-sub">${r.sessions} session${r.sessions === 1 ? "" : "s"} · ${spotText}</div>
+                  </div>
+                  <div class="lb-metrics">
+                    <div class="lb-primary-stat">${primaryVal}</div>
+                    <div class="lb-secondary-stat">${secondaryVal}</div>
+                  </div>
+                </div>`;
+            }).join("");
+          }
+        }
+
+        const chipsEl = document.getElementById("savedAnglersChips");
+        if (chipsEl) {
+          chipsEl.innerHTML = (state.savedAnglers || []).map(name => `
+            <span class="angler-chip">
+              <span data-log-for-angler="${name}" style="cursor:pointer;" title="Log catch for ${name}">🎣 ${name}</span>
+              ${state.savedAnglers.length > 1 ? `<button type="button" data-remove-angler="${name}" title="Remove ${name}">✕</button>` : ""}
+            </span>
+          `).join("");
+
+          chipsEl.querySelectorAll("[data-log-for-angler]").forEach(el => {
+            el.onclick = () => {
+              const name = el.getAttribute("data-log-for-angler");
+              openLogCatchForAngler(name);
+            };
+          });
+
+          chipsEl.querySelectorAll("[data-remove-angler]").forEach(btn => {
+            btn.onclick = () => {
+              const name = btn.getAttribute("data-remove-angler");
+              state.savedAnglers = state.savedAnglers.filter(a => a !== name);
+              if (state.savedAnglers.length === 0) state.savedAnglers = ["Mike"];
+              if (state.lastAngler === name) saveLastAngler(state.savedAnglers[0]);
+              saveSavedAnglers();
+              populateCatchAnglerSelect();
+              renderLeaderboardPage();
+              showToast(`Removed "${name}" from saved anglers`);
+            };
+          });
         }
       }
 
@@ -3667,10 +4101,12 @@
         activePage = pageName;
         const isForecast = pageName === "forecast";
         const isConditions = pageName === "conditions";
+        const isLeaderboard = pageName === "leaderboard";
         const isBadges = pageName === "badges";
 
         const fPage = document.getElementById("forecastPage");
         const cPage = document.getElementById("conditionsPage");
+        const lPage = document.getElementById("leaderboardPage");
         const bPage = document.getElementById("badgesPage");
 
         if (fPage) {
@@ -3681,6 +4117,10 @@
           cPage.classList.toggle("active", isConditions);
           cPage.style.display = isConditions ? "flex" : "none";
         }
+        if (lPage) {
+          lPage.classList.toggle("active", isLeaderboard);
+          lPage.style.display = isLeaderboard ? "flex" : "none";
+        }
         if (bPage) {
           bPage.classList.toggle("active", isBadges);
           bPage.style.display = isBadges ? "flex" : "none";
@@ -3688,12 +4128,15 @@
 
         const fBtn = document.getElementById("tabForecastBtn");
         const cBtn = document.getElementById("tabConditionsBtn");
+        const lBtn = document.getElementById("tabLeaderboardBtn");
         const bBtn = document.getElementById("tabBadgesBtn");
         if (fBtn) fBtn.classList.toggle("active", isForecast);
         if (cBtn) cBtn.classList.toggle("active", isConditions);
+        if (lBtn) lBtn.classList.toggle("active", isLeaderboard);
         if (bBtn) bBtn.classList.toggle("active", isBadges);
 
         if (isConditions && typeof renderConditionsPage === "function") renderConditionsPage();
+        if (isLeaderboard && typeof renderLeaderboardPage === "function") renderLeaderboardPage();
         if (isBadges && typeof renderBadgesPage === "function") renderBadgesPage();
       }
 
@@ -3704,7 +4147,7 @@
         }
       }
 
-      ["tabForecastBtn", "tabConditionsBtn", "tabBadgesBtn"].forEach(id => {
+      ["tabForecastBtn", "tabConditionsBtn", "tabLeaderboardBtn", "tabBadgesBtn"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener("click", ev => {
@@ -3712,19 +4155,44 @@
             ev.stopPropagation();
             if (id === "tabForecastBtn") handleTabSelection("forecast");
             else if (id === "tabConditionsBtn") handleTabSelection("conditions");
+            else if (id === "tabLeaderboardBtn") handleTabSelection("leaderboard");
             else if (id === "tabBadgesBtn") handleTabSelection("badges");
           });
         }
       });
 
       document.addEventListener("click", e => {
-        const tabBtn = e.target && e.target.closest ? e.target.closest("#tabForecastBtn, #tabConditionsBtn, #tabBadgesBtn") : null;
+        const tabBtn = e.target && e.target.closest ? e.target.closest("#tabForecastBtn, #tabConditionsBtn, #tabLeaderboardBtn, #tabBadgesBtn") : null;
         if (!tabBtn) return;
         e.preventDefault();
         if (tabBtn.id === "tabForecastBtn") handleTabSelection("forecast");
         else if (tabBtn.id === "tabConditionsBtn") handleTabSelection("conditions");
+        else if (tabBtn.id === "tabLeaderboardBtn") handleTabSelection("leaderboard");
         else if (tabBtn.id === "tabBadgesBtn") handleTabSelection("badges");
       });
+
+      document.querySelectorAll("[data-lb-sort]").forEach(btn => {
+        btn.onclick = () => {
+          leaderboardSort = btn.getAttribute("data-lb-sort") || "fish";
+          document.querySelectorAll("[data-lb-sort]").forEach(b =>
+            b.classList.toggle("active", b.getAttribute("data-lb-sort") === leaderboardSort)
+          );
+          renderLeaderboardPage();
+        };
+      });
+
+      document.getElementById("addAnglerRosterBtn").onclick = () => {
+        const inp = document.getElementById("newAnglerNameInput");
+        const saved = ensureAnglerSaved(inp.value);
+        if (!saved) {
+          showToast("Enter an angler name first");
+          return;
+        }
+        inp.value = "";
+        populateCatchAnglerSelect(saved);
+        renderLeaderboardPage();
+        showToast(`Saved angler "${saved}"`);
+      };
       document.getElementById("condRefreshBtn").onclick = fetchLiveFeeds;
 
       document.querySelectorAll("[data-badge-filter]").forEach(btn => {
@@ -3862,21 +4330,65 @@
         return { phase, score, isNight };
       }
 
-      document.getElementById("openLogCatchModalBtn").onclick = () => {
+      function openLogCatchForAngler(preferredAngler) {
+        populateCatchAnglerSelect(preferredAngler || state.lastAngler);
+        document.getElementById("catchAnglerInput").value = "";
         populateCatchLocationSelect(state.selectedLocId);
         document.getElementById("catchDateInput").value = state.dateStr;
         const slotIdx = Math.max(0, Math.min(287, Math.round(state.minuteOfDay / 5)));
         const slot = state.daySlots[slotIdx];
         document.getElementById("catchTimeInput").value = minutesToTimeInput(slot ? slot.min : state.minuteOfDay);
         document.getElementById("logCatchModal").classList.add("open");
+      }
+
+      document.getElementById("openLogCatchModalBtn").onclick = () => openLogCatchForAngler();
+      document.getElementById("lbLogCatchBtn").onclick = () => openLogCatchForAngler();
+
+      document.getElementById("catchAnglerSelect").onchange = e => {
+        if (e.target.value === "__new__") {
+          const inp = document.getElementById("catchAnglerInput");
+          inp.value = "";
+          inp.focus();
+        } else {
+          saveLastAngler(e.target.value);
+        }
+      };
+
+      document.getElementById("saveCatchAnglerBtn").onclick = () => {
+        const inp = document.getElementById("catchAnglerInput");
+        const saved = ensureAnglerSaved(inp.value);
+        if (!saved) {
+          showToast("Type an angler name to save");
+          inp.focus();
+          return;
+        }
+        inp.value = "";
+        populateCatchAnglerSelect(saved);
+        renderLeaderboardPage();
+        showToast(`Saved angler "${saved}"`);
       };
 
       document.getElementById("closeLogCatchBtn").onclick = () =>
         document.getElementById("logCatchModal").classList.remove("open");
 
+      document.querySelectorAll("[data-quick-bait]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById("catchBaitInput");
+          if (inp) {
+            inp.value = btn.getAttribute("data-quick-bait") || "";
+            inp.focus();
+          }
+        });
+      });
+
       document.getElementById("submitCatchBtn").onclick = () => {
         const beforeMetrics = computeBadgeMetrics();
         const beforeUnlocked = new Set(BADGE_DEFS.filter(b => b.check(beforeMetrics).unlocked).map(b => b.id));
+
+        const typedAngler = normalizeAnglerName(document.getElementById("catchAnglerInput").value);
+        const selAngler = document.getElementById("catchAnglerSelect").value;
+        let anglerName = typedAngler || (selAngler && selAngler !== "__new__" ? selAngler : state.lastAngler) || "Mike";
+        anglerName = ensureAnglerSaved(anglerName) || "Mike";
 
         const chosenLocId = document.getElementById("catchLocationSelect").value || state.selectedLocId;
         const loc = getAllLocations().find(l => l.id === chosenLocId) || getActiveLocation();
@@ -3888,22 +4400,13 @@
         const weight = parseFloat(document.getElementById("catchWeightInput").value) || 0;
         const rawTotalWt = parseFloat(document.getElementById("catchTotalWeightInput").value) || 0;
         const totalWeight = rawTotalWt > 0 ? Math.max(weight, rawTotalWt) : weight;
-                document.querySelectorAll("[data-quick-bait]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const inp = document.getElementById("catchBaitInput");
-            if (inp) {
-              inp.value = btn.getAttribute("data-quick-bait") || "";
-              inp.focus();
-            }
-          });
-        });
-
         const bait = document.getElementById("catchBaitInput").value.trim();
 
         const ctx = evaluateCatchSlotContext(loc, chosenDate, chosenMin);
 
         state.logs.push({
           id: "catch_" + Date.now(),
+          angler: anglerName,
           locId: loc.id,
           locName: loc.name,
           date: chosenDate,
@@ -3919,6 +4422,7 @@
         });
         saveLogs();
 
+        document.getElementById("catchAnglerInput").value = "";
         document.getElementById("catchCountInput").value = "1";
         document.getElementById("catchWeightInput").value = "";
         document.getElementById("catchTotalWeightInput").value = "";
@@ -3928,23 +4432,25 @@
         computeDayModel();
         renderAll();
         renderBadgesPage();
+        renderLeaderboardPage();
 
         const afterMetrics = computeBadgeMetrics();
         const newlyUnlocked = BADGE_DEFS.filter(b => b.check(afterMetrics).unlocked && !beforeUnlocked.has(b.id));
         if (newlyUnlocked.length > 0) {
           celebrateUnlockedBadges(newlyUnlocked);
         } else {
-          showToast(`Logged ${qty}× ${species} at ${loc.name}!`);
+          showToast(`Logged ${qty}× ${species} for ${anglerName}!`);
         }
       };
 
       document.getElementById("clearCatchHistoryBtn").onclick = () => {
-        if (!confirm("Clear all logged catches and reset badge progress?")) return;
+        if (!confirm("Clear all logged catches and reset badge & leaderboard stats?")) return;
         state.logs = [];
         saveLogs();
         computeDayModel();
         renderAll();
         renderBadgesPage();
+        renderLeaderboardPage();
         showToast("Catch history cleared");
       };
 
@@ -3955,8 +4461,10 @@
         renderBadgesPage();
       };
 
-      // Initialize badge pill & grid on load
+      // Initialize badge pill, grid & leaderboard on load
+      populateCatchAnglerSelect();
       renderBadgesPage();
+      renderLeaderboardPage();
     });
   </script>
 </body>
