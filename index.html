@@ -3172,8 +3172,12 @@
       }
 
       try {
-        const results = await Promise.allSettled(tasks);
-        const anyLive = results.some(r => r.status === "fulfilled" && r.value === true);
+        const settledWithDeadline = await Promise.race([
+          Promise.allSettled(tasks),
+          new Promise(resolve => setTimeout(() => resolve([]), 5500))
+        ]);
+        const anyLive = Array.isArray(settledWithDeadline) &&
+          settledWithDeadline.some(r => r && r.status === "fulfilled" && r.value === true);
         dot.classList.remove("live", "offline");
         if (anyLive) {
           dot.classList.add("live");
@@ -4114,12 +4118,24 @@
         if (isBadges) renderBadgesPage();
       }
 
-      document.getElementById("tabForecastBtn").onclick = () => switchPage("forecast");
-      document.getElementById("tabConditionsBtn").onclick = () => {
-        switchPage("conditions");
-        fetchLiveFeeds();
-      };
-      document.getElementById("tabBadgesBtn").onclick = () => switchPage("badges");
+      function handleTabSelection(targetPage) {
+        switchPage(targetPage);
+        if (targetPage === "conditions") {
+          fetchLiveFeeds();
+        }
+      }
+
+      document.getElementById("tabForecastBtn").onclick = () => handleTabSelection("forecast");
+      document.getElementById("tabConditionsBtn").onclick = () => handleTabSelection("conditions");
+      document.getElementById("tabBadgesBtn").onclick = () => handleTabSelection("badges");
+
+      document.addEventListener("click", e => {
+        const tabBtn = e.target.closest && e.target.closest("#tabForecastBtn, #tabConditionsBtn, #tabBadgesBtn");
+        if (!tabBtn) return;
+        if (tabBtn.id === "tabForecastBtn") handleTabSelection("forecast");
+        else if (tabBtn.id === "tabConditionsBtn") handleTabSelection("conditions");
+        else if (tabBtn.id === "tabBadgesBtn") handleTabSelection("badges");
+      });
       document.getElementById("condRefreshBtn").onclick = fetchLiveFeeds;
 
       document.querySelectorAll("[data-badge-filter]").forEach(btn => {
@@ -4283,15 +4299,6 @@
         const weight = parseFloat(document.getElementById("catchWeightInput").value) || 0;
         const rawTotalWt = parseFloat(document.getElementById("catchTotalWeightInput").value) || 0;
         const totalWeight = rawTotalWt > 0 ? Math.max(weight, rawTotalWt) : weight;
-                document.querySelectorAll("[data-quick-bait]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const inp = document.getElementById("catchBaitInput");
-            if (inp) {
-              inp.value = btn.getAttribute("data-quick-bait") || "";
-              inp.focus();
-            }
-          });
-        });
 
         const bait = document.getElementById("catchBaitInput").value.trim();
 
@@ -4349,6 +4356,16 @@
         origSavePinOnclick();
         renderBadgesPage();
       };
+
+      document.querySelectorAll("[data-quick-bait]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById("catchBaitInput");
+          if (inp) {
+            inp.value = btn.getAttribute("data-quick-bait") || "";
+            inp.focus();
+          }
+        });
+      });
 
       // Initialize badge pill & grid on load
       renderBadgesPage();
