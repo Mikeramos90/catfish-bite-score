@@ -39,7 +39,7 @@
       background: radial-gradient(circle at top, #184359 0%, var(--bg-deep) 65%);
       color: var(--text-primary);
       min-height: 100vh;
-      padding: 12px 12px 28px;
+      padding: 12px 12px calc(76px + env(safe-area-inset-bottom, 0px));
       display: flex;
       justify-content: center;
     }
@@ -793,7 +793,7 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #18425e;
@@ -814,15 +814,24 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Two-Page Tab Navigation */
+    /* Bottom Tab Navigation (docked above Android system navigation buttons) */
     .page-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 24px);
+      max-width: 440px;
+      z-index: 900;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: #0b1e2d;
+      background: rgba(11, 30, 45, 0.96);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border-river);
-      border-radius: 12px;
-      padding: 4px;
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .nav-tab {
@@ -1423,13 +1432,6 @@
       </button>
     </div>
 
-    <!-- App Page Navigation -->
-    <nav class="page-nav" style="grid-template-columns: repeat(3, 1fr);" aria-label="App pages">
-      <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Forecast</button>
-      <button type="button" id="tabConditionsBtn" class="nav-tab">🌊 Conditions</button>
-      <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/18</span></button>
-    </nav>
-
     <!-- PAGE 1: Bite Forecast -->
     <div id="forecastPage" class="page-view active">
     <!-- Location Selector & Pin Controls -->
@@ -1448,7 +1450,7 @@
 
     <!-- Hero Bite Score Card -->
     <div class="card hero-card">
-      <button type="button" id="nextFourBtn" class="btn btn-ff4" title="Jump to next 4+ catfish window across upcoming dates">⏩ Next 4+ Catfish Window</button>
+      <button type="button" id="nextFourBtn" class="btn btn-ff4" title="Jump to next 4+ catfish window across upcoming dates">⏩ Next prime bite window</button>
       <div class="rating-stage" aria-label="1 to 5 catfish bite rating">
         <div class="rating-top-bar">
           <span id="catfishScaleLabel" class="rating-title">0.00 / 5 Catfish</span>
@@ -1601,6 +1603,13 @@
         <div id="catchHistoryList" class="catch-history-list"></div>
       </div>
     </div><!-- /#badgesPage -->
+
+    <!-- Bottom App Page Navigation (above Android system bar) -->
+    <nav class="page-nav" aria-label="App pages">
+      <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Forecast</button>
+      <button type="button" id="tabConditionsBtn" class="nav-tab">🌊 Conditions</button>
+      <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/18</span></button>
+    </nav>
 
   </div>
 
