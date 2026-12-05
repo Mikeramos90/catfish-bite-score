@@ -4108,30 +4108,59 @@
         const isForecast = pageName === "forecast";
         const isConditions = pageName === "conditions";
         const isBadges = pageName === "badges";
-        document.getElementById("forecastPage").classList.toggle("active", isForecast);
-        document.getElementById("conditionsPage").classList.toggle("active", isConditions);
-        document.getElementById("badgesPage").classList.toggle("active", isBadges);
-        document.getElementById("tabForecastBtn").classList.toggle("active", isForecast);
-        document.getElementById("tabConditionsBtn").classList.toggle("active", isConditions);
-        document.getElementById("tabBadgesBtn").classList.toggle("active", isBadges);
-        if (isConditions) renderConditionsPage();
-        if (isBadges) renderBadgesPage();
+
+        const fPage = document.getElementById("forecastPage");
+        const cPage = document.getElementById("conditionsPage");
+        const bPage = document.getElementById("badgesPage");
+
+        if (fPage) {
+          fPage.classList.toggle("active", isForecast);
+          fPage.style.display = isForecast ? "flex" : "none";
+        }
+        if (cPage) {
+          cPage.classList.toggle("active", isConditions);
+          cPage.style.display = isConditions ? "flex" : "none";
+        }
+        if (bPage) {
+          bPage.classList.toggle("active", isBadges);
+          bPage.style.display = isBadges ? "flex" : "none";
+        }
+
+        const fBtn = document.getElementById("tabForecastBtn");
+        const cBtn = document.getElementById("tabConditionsBtn");
+        const bBtn = document.getElementById("tabBadgesBtn");
+        if (fBtn) fBtn.classList.toggle("active", isForecast);
+        if (cBtn) cBtn.classList.toggle("active", isConditions);
+        if (bBtn) bBtn.classList.toggle("active", isBadges);
+
+        if (isConditions && typeof renderConditionsPage === "function") renderConditionsPage();
+        if (isBadges && typeof renderBadgesPage === "function") renderBadgesPage();
       }
 
       function handleTabSelection(targetPage) {
         switchPage(targetPage);
-        if (targetPage === "conditions") {
+        if (targetPage === "conditions" && typeof fetchLiveFeeds === "function") {
           fetchLiveFeeds();
         }
       }
 
-      document.getElementById("tabForecastBtn").onclick = () => handleTabSelection("forecast");
-      document.getElementById("tabConditionsBtn").onclick = () => handleTabSelection("conditions");
-      document.getElementById("tabBadgesBtn").onclick = () => handleTabSelection("badges");
+      ["tabForecastBtn", "tabConditionsBtn", "tabBadgesBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("click", ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (id === "tabForecastBtn") handleTabSelection("forecast");
+            else if (id === "tabConditionsBtn") handleTabSelection("conditions");
+            else if (id === "tabBadgesBtn") handleTabSelection("badges");
+          });
+        }
+      });
 
       document.addEventListener("click", e => {
-        const tabBtn = e.target.closest && e.target.closest("#tabForecastBtn, #tabConditionsBtn, #tabBadgesBtn");
+        const tabBtn = e.target && e.target.closest ? e.target.closest("#tabForecastBtn, #tabConditionsBtn, #tabBadgesBtn") : null;
         if (!tabBtn) return;
+        e.preventDefault();
         if (tabBtn.id === "tabForecastBtn") handleTabSelection("forecast");
         else if (tabBtn.id === "tabConditionsBtn") handleTabSelection("conditions");
         else if (tabBtn.id === "tabBadgesBtn") handleTabSelection("badges");
@@ -4366,6 +4395,19 @@
           }
         });
       });
+
+      // Safety guard: never stay on SYNCING... past 3.5s on initial load
+      setTimeout(() => {
+        const dot = document.getElementById("syncDot");
+        const label = document.getElementById("syncLabel");
+        if (label && label.textContent && label.textContent.toUpperCase().includes("SYNCING")) {
+          if (dot) {
+            dot.classList.remove("live");
+            dot.classList.add("offline");
+          }
+          label.textContent = "LOCAL MODEL";
+        }
+      }, 3500);
 
       // Initialize badge pill & grid on load
       renderBadgesPage();
