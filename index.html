@@ -1301,6 +1301,107 @@
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
       100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
     }
+
+    /* Conditions Page */
+    .cond-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .cond-kpi {
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cond-kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cond-kpi-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--whisker-bright);
+    }
+
+    .cond-kpi-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .cond-source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(113, 194, 194, 0.12);
+      border: 1px solid rgba(113, 194, 194, 0.35);
+      color: var(--river-teal);
+    }
+
+    .cond-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .cond-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #0b1e2d;
+      border: 1px solid var(--border-river);
+      font-size: 12px;
+    }
+
+    .cond-row-item.active-slot {
+      border-color: var(--whisker-gold);
+      background: rgba(239, 181, 71, 0.1);
+    }
+
+    .cond-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cond-row-title {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .cond-row-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .cond-row-right {
+      text-align: right;
+      font-weight: 800;
+      color: var(--whisker-bright);
+      white-space: nowrap;
+      font-size: 11px;
+    }
   </style>
 </head>
 <body>
@@ -1322,9 +1423,10 @@
       </button>
     </div>
 
-    <!-- Two-Page Navigation -->
-    <nav class="page-nav" aria-label="App pages">
-      <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Bite Forecast</button>
+    <!-- App Page Navigation -->
+    <nav class="page-nav" style="grid-template-columns: repeat(3, 1fr);" aria-label="App pages">
+      <button type="button" id="tabForecastBtn" class="nav-tab active">🎣 Forecast</button>
+      <button type="button" id="tabConditionsBtn" class="nav-tab">🌊 Conditions</button>
       <button type="button" id="tabBadgesBtn" class="nav-tab">🏆 Badges <span id="navBadgeCount" class="nav-pill-count">0/18</span></button>
     </nav>
 
@@ -1395,6 +1497,62 @@
       </svg>
     </div>
     </div><!-- /#forecastPage -->
+
+    <!-- PAGE: LIVE CONDITIONS (NOAA TIDES & NWS WIND / BAROMETER / WEATHER) -->
+    <div id="conditionsPage" class="page-view" aria-label="Live Spot Conditions">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div>
+            <div id="condSpotTitle" class="hero-subtitle" style="text-align:left;">Ferry Point Bridge (Chickahominy)</div>
+            <div id="condSpotCoords" class="pin-item-sub">GPS: 37.2602° N, 76.8753° W</div>
+          </div>
+          <button type="button" id="condRefreshBtn" class="btn btn-gold">↻ Sync GPS</button>
+        </div>
+
+        <div class="cond-summary-grid">
+          <div class="cond-kpi">
+            <span class="cond-kpi-label">NWS Wind</span>
+            <span id="condWindVal" class="cond-kpi-val">-- mph</span>
+            <span id="condWindSub" class="cond-kpi-sub">Gust -- mph</span>
+          </div>
+          <div class="cond-kpi">
+            <span class="cond-kpi-label">Barometer</span>
+            <span id="condBaroVal" class="cond-kpi-val">-- hPa</span>
+            <span id="condBaroSub" class="cond-kpi-sub">Trend --</span>
+          </div>
+          <div class="cond-kpi">
+            <span class="cond-kpi-label">NWS Weather</span>
+            <span id="condWxVal" class="cond-kpi-val">--°F</span>
+            <span id="condWxSub" class="cond-kpi-sub">Conditions</span>
+          </div>
+          <div class="cond-kpi">
+            <span class="cond-kpi-label">NOAA Tide Station</span>
+            <span id="condTideStationVal" class="cond-kpi-val">--</span>
+            <span id="condTideStationSub" class="cond-kpi-sub">Checking...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+          <span class="section-label" style="margin-bottom:0;">NOAA High / Low Tide Predictions</span>
+          <span id="condTideBadge" class="cond-source-tag">NOAA CO-OPS</span>
+        </div>
+        <div id="condTideList" class="cond-list">
+          <div class="hero-meta">Syncing NOAA tide predictions for pinned GPS...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+          <span class="section-label" style="margin-bottom:0;">NWS Hourly Wind, Barometer & Weather</span>
+          <span id="condNwsBadge" class="cond-source-tag">NWS api.weather.gov</span>
+        </div>
+        <div id="condHourlyList" class="cond-list">
+          <div class="hero-meta">Syncing National Weather Service forecast for pinned GPS...</div>
+        </div>
+      </div>
+    </div><!-- /#conditionsPage -->
 
     <!-- PAGE 2: Angler Badges & Trophy Room -->
     <div id="badgesPage" class="page-view" aria-label="Angler Badges">
@@ -1592,7 +1750,10 @@
       windSeries: null,
       weatherSeries: null,
       usgsData: null,
-      daySlots: []
+      daySlots: [],
+      nwsMeta: null,
+      nwsHourly: null,
+      resolvedNoaaStation: null
     };
 
     let mapInstance = null;
@@ -2268,7 +2429,154 @@
       return { icon: "🌡️", label: "Conditions" };
     }
 
-    // Live Data Fetching (NOAA CO-OPS, Open-Meteo, USGS)
+    // Live Data Fetching (NOAA CO-OPS Tides + National Weather Service GPS Wind/Baro/Weather + Open-Meteo/USGS fallback)
+    async function resolveNearestNoaaStation(lat, lon) {
+      try {
+        const res = await fetchWithTimeout("https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions", 4500);
+        const json = await res.json();
+        let best = null;
+        let bestMiles = Infinity;
+        (json.stations || []).forEach(st => {
+          const stLat = Number(st.lat);
+          const stLon = Number(st.lng);
+          if (Number.isNaN(stLat) || Number.isNaN(stLon)) return;
+          const dLat = (stLat - lat) * 69;
+          const dLon = (stLon - lon) * Math.cos((lat * Math.PI) / 180) * 69.172;
+          const miles = Math.hypot(dLat, dLon);
+          if (miles < bestMiles) {
+            bestMiles = miles;
+            best = { id: String(st.id), name: st.name, miles };
+          }
+        });
+        return best;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchNwsHourlyByGps(lat, lon) {
+      const headers = { "Accept": "application/geo+json, application/json" };
+      const ptRes = await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`, {
+        headers,
+        signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined
+      });
+      if (!ptRes.ok) throw new Error("NWS points request failed");
+      const ptJson = await ptRes.json();
+      const props = ptJson?.properties || {};
+      const hourlyUrl = props.forecastHourly;
+      if (!hourlyUrl) throw new Error("NWS forecastHourly missing");
+
+      const hrRes = await fetch(hourlyUrl, {
+        headers,
+        signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined
+      });
+      if (!hrRes.ok) throw new Error("NWS hourly request failed");
+      const hrJson = await hrRes.json();
+      const periods = hrJson?.properties?.periods || [];
+
+      const nwsMeta = {
+        gridId: props.gridId || "",
+        gridX: props.gridX,
+        gridY: props.gridY,
+        office: props.cwa || props.gridId || "NWS"
+      };
+
+      // Map NWS hourly periods onto the selected date's 24 hours (0..23)
+      const windByHour = new Array(24).fill(null);
+      const wxByHour = new Array(24).fill(null);
+      const baroByHour = new Array(24).fill(null);
+      const detailedHours = [];
+
+      periods.forEach(p => {
+        if (!p.startTime) return;
+        const dt = new Date(p.startTime);
+        const pDateStr = toLocalDateInput(dt);
+        const h = dt.getHours();
+
+        // Parse wind speed like "12 mph" or "10 to 15 mph"
+        const spdMatch = String(p.windSpeed || "").match(/(\d+)(?:\s*(?:to|-)\s*(\d+))?/i);
+        let speedMph = null;
+        if (spdMatch) {
+          speedMph = spdMatch[2] ? (Number(spdMatch[1]) + Number(spdMatch[2])) / 2 : Number(spdMatch[1]);
+        }
+
+        const dirDeg = compassToDeg(p.windDirection);
+        const tempF = typeof p.temperature === "number" ? p.temperature : null;
+        const precipProb = typeof p.probabilityOfPrecipitation?.value === "number"
+          ? p.probabilityOfPrecipitation.value
+          : null;
+
+        // NWS hourly barometric pressure if provided in properties or elevation-adjusted sea-level estimate
+        let pressureHpa = null;
+        if (typeof p.barometricPressure?.value === "number") {
+          pressureHpa = p.barometricPressure.value / 100;
+        } else if (typeof p.seaLevelPressure?.value === "number") {
+          pressureHpa = p.seaLevelPressure.value / 100;
+        }
+
+        if (pDateStr === state.dateStr && h >= 0 && h < 24) {
+          if (speedMph != null) {
+            windByHour[h] = { speed: speedMph, dir: dirDeg, dirLabel: p.windDirection || "" };
+          }
+          if (tempF != null) {
+            wxByHour[h] = {
+              tempF,
+              code: nwsShortForecastToWmo(p.shortForecast, p.isDaytime),
+              shortForecast: p.shortForecast || "NWS Forecast",
+              precipProb
+            };
+          }
+          if (pressureHpa != null) {
+            baroByHour[h] = pressureHpa;
+          }
+          detailedHours.push({
+            hour: h,
+            timeLabel: formatMinutes(h * 60),
+            tempF,
+            shortForecast: p.shortForecast || "NWS",
+            windSpeedText: p.windSpeed || "--",
+            windDirText: p.windDirection || "",
+            speedMph,
+            precipProb,
+            pressureHpa
+          });
+        }
+      });
+
+      detailedHours.sort((a, b) => a.hour - b.hour);
+
+      return {
+        nwsMeta,
+        detailedHours,
+        windByHour,
+        wxByHour,
+        baroByHour
+      };
+    }
+
+    function compassToDeg(dirStr) {
+      if (!dirStr) return 180;
+      const map = {
+        N: 0, NNE: 22.5, NE: 45, ENE: 67.5,
+        E: 90, ESE: 112.5, SE: 135, SSE: 157.5,
+        S: 180, SSW: 202.5, SW: 225, WSW: 247.5,
+        W: 270, WNW: 292.5, NW: 315, NNW: 337.5
+      };
+      return map[String(dirStr).toUpperCase()] ?? 180;
+    }
+
+    function nwsShortForecastToWmo(shortText, isDaytime) {
+      const s = String(shortText || "").toLowerCase();
+      if (s.includes("thunder") || s.includes("t-storm")) return 95;
+      if (s.includes("snow") || s.includes("flurr")) return 71;
+      if (s.includes("fog") || s.includes("mist") || s.includes("haze")) return 45;
+      if (s.includes("rain") || s.includes("shower") || s.includes("drizzle")) return 61;
+      if (s.includes("overcast") || s.includes("cloudy") && !s.includes("partly") && !s.includes("mostly clear")) return 3;
+      if (s.includes("partly") || s.includes("mostly")) return 2;
+      if (s.includes("clear") || s.includes("sunny")) return isDaytime === false ? 0 : 0;
+      return 1;
+    }
+
     async function fetchLiveFeeds() {
       const loc = getActiveLocation();
       const dot = document.getElementById("syncDot");
@@ -2282,43 +2590,86 @@
       const fmt = dt => `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, "0")}${String(dt.getDate()).padStart(2, "0")}`;
 
       const tasks = [];
+      let nwsSucceeded = false;
 
-      // 1. NOAA Tides
-      if (loc.isTidal && loc.noaaStation) {
-        const noaaUrl = `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=KatfishBites&begin_date=${fmt(prevDay)}&end_date=${fmt(nextDay)}&datum=MLLW&station=${loc.noaaStation}&time_zone=lst_ldt&units=english&interval=hilo&format=json`;
-        tasks.push(
-          fetchWithTimeout(noaaUrl, 4000)
-            .then(r => r.json())
-            .then(data => {
-              if (data && Array.isArray(data.predictions)) {
-                state.tideEvents = data.predictions.map(p => ({
-                  timeMs: new Date(p.t.replace(" ", "T")).getTime(),
-                  type: p.type
-                }));
-                return true;
-              }
-              return false;
-            })
-        );
-      } else {
-        state.tideEvents = [];
-      }
+      // 1. Resolve nearest NOAA station by pin GPS if needed, then fetch NOAA CO-OPS High/Low tide predictions
+      tasks.push((async () => {
+        let stationId = loc.noaaStation;
+        let stationInfo = stationId ? { id: stationId, name: loc.name, miles: null } : null;
+        if (!stationId || loc.id.startsWith("pin_")) {
+          const nearest = await resolveNearestNoaaStation(loc.lat, loc.lon);
+          if (nearest) {
+            stationInfo = nearest;
+            stationId = nearest.id;
+            state.resolvedNoaaStation = nearest;
+          }
+        } else {
+          state.resolvedNoaaStation = { id: stationId, name: loc.name, miles: null };
+        }
 
-      // 2. Open-Meteo Weather, Pressure & Wind
+        if (!stationId) {
+          state.tideEvents = [];
+          return false;
+        }
+
+        const noaaUrl = `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=KatfishBites&begin_date=${fmt(prevDay)}&end_date=${fmt(nextDay)}&datum=MLLW&station=${stationId}&time_zone=lst_ldt&units=english&interval=hilo&format=json`;
+        const r = await fetchWithTimeout(noaaUrl, 4500);
+        const data = await r.json();
+        if (data && Array.isArray(data.predictions) && data.predictions.length > 0) {
+          state.tideEvents = data.predictions.map(p => ({
+            timeMs: new Date(p.t.replace(" ", "T")).getTime(),
+            type: p.type,
+            valFt: p.v != null ? Number(p.v) : null,
+            stationId,
+            stationName: stationInfo?.name || stationId,
+            miles: stationInfo?.miles ?? null
+          }));
+          return true;
+        }
+        return false;
+      })());
+
+      // 2. National Weather Service (NWS) GPS points + forecastHourly for wind, barometer & weather
+      tasks.push((async () => {
+        try {
+          const nws = await fetchNwsHourlyByGps(loc.lat, loc.lon);
+          state.nwsMeta = nws.nwsMeta;
+          state.nwsHourly = nws.detailedHours;
+
+          if (nws.windByHour.some(Boolean)) {
+            state.windSeries = nws.windByHour.map((w, i) => w || (state.windSeries && state.windSeries[i]) || { speed: 6, dir: 180 });
+          }
+          if (nws.wxByHour.some(Boolean)) {
+            state.weatherSeries = nws.wxByHour.map((wx, i) => wx || (state.weatherSeries && state.weatherSeries[i]) || { tempF: null, code: null, precipProb: null });
+          }
+          if (nws.baroByHour.some(v => v != null)) {
+            state.baroSeries = nws.baroByHour;
+          }
+          nwsSucceeded = true;
+          return true;
+        } catch {
+          state.nwsHourly = null;
+          return false;
+        }
+      })());
+
+      // 3. Open-Meteo fallback/supplement for barometric pressure & weather if NWS baro is null
       const meteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&hourly=temperature_2m,weather_code,precipitation_probability,pressure_msl,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&start_date=${state.dateStr}&end_date=${state.dateStr}`;
       tasks.push(
         fetchWithTimeout(meteoUrl, 4000)
           .then(r => r.json())
           .then(data => {
             if (data && data.hourly) {
-              state.baroSeries = data.hourly.pressure_msl || null;
-              if (data.hourly.wind_speed_10m && data.hourly.wind_direction_10m) {
+              if (!state.baroSeries && Array.isArray(data.hourly.pressure_msl)) {
+                state.baroSeries = data.hourly.pressure_msl;
+              }
+              if (!state.windSeries && data.hourly.wind_speed_10m && data.hourly.wind_direction_10m) {
                 state.windSeries = data.hourly.wind_speed_10m.map((spd, i) => ({
                   speed: spd,
                   dir: data.hourly.wind_direction_10m[i]
                 }));
               }
-              if (data.hourly.temperature_2m) {
+              if (!state.weatherSeries && data.hourly.temperature_2m) {
                 state.weatherSeries = data.hourly.temperature_2m.map((tempF, i) => ({
                   tempF,
                   code: data.hourly.weather_code ? data.hourly.weather_code[i] : null,
@@ -2331,7 +2682,7 @@
           })
       );
 
-      // 3. USGS River Discharge & Water Temp
+      // 4. USGS River Discharge & Water Temp
       if (loc.usgsSite) {
         const usgsUrl = `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${loc.usgsSite}&parameterCd=00060,00010&siteStatus=all`;
         tasks.push(
@@ -2361,7 +2712,7 @@
       const anyLive = results.some(r => r.status === "fulfilled" && r.value === true);
       if (anyLive) {
         dot.classList.add("live");
-        label.textContent = "LIVE FEEDS";
+        label.textContent = nwsSucceeded ? "NOAA + NWS LIVE" : "LIVE FEEDS";
       } else {
         dot.classList.add("offline");
         label.textContent = "LOCAL MODEL";
@@ -2369,6 +2720,143 @@
 
       computeDayModel();
       renderAll();
+      renderConditionsPage();
+    }
+
+    function renderConditionsPage() {
+      const loc = getActiveLocation();
+      const spotTitleEl = document.getElementById("condSpotTitle");
+      const spotCoordsEl = document.getElementById("condSpotCoords");
+      if (!spotTitleEl || !spotCoordsEl) return;
+
+      spotTitleEl.textContent = loc.name;
+      spotCoordsEl.textContent = `GPS: ${loc.lat.toFixed(4)}° N, ${Math.abs(loc.lon).toFixed(4)}° W · ${state.dateStr}`;
+
+      const hourIdx = Math.max(0, Math.min(23, Math.floor(state.minuteOfDay / 60)));
+      const nwsSlot = state.nwsHourly && state.nwsHourly.find(h => h.hour === hourIdx);
+      const wnd = state.windSeries && state.windSeries[hourIdx];
+      const wx = state.weatherSeries && state.weatherSeries[hourIdx];
+      const baro = state.baroSeries && state.baroSeries[hourIdx] != null ? Number(state.baroSeries[hourIdx]) : null;
+      const prevBaro = state.baroSeries && state.baroSeries[Math.max(0, hourIdx - 3)] != null ? Number(state.baroSeries[Math.max(0, hourIdx - 3)]) : null;
+
+      // Wind KPI
+      const windValEl = document.getElementById("condWindVal");
+      const windSubEl = document.getElementById("condWindSub");
+      if (nwsSlot && nwsSlot.speedMph != null) {
+        windValEl.textContent = `${Math.round(nwsSlot.speedMph)} mph ${nwsSlot.windDirText || ""}`.trim();
+        windSubEl.textContent = `NWS ${nwsSlot.windSpeedText} · ${state.nwsMeta?.office || "NWS"}`;
+      } else if (wnd && wnd.speed != null) {
+        windValEl.textContent = `${Math.round(wnd.speed)} mph ${degToCompass(wnd.dir)}`.trim();
+        windSubEl.textContent = `Dir ${Math.round(wnd.dir || 0)}°`;
+      } else {
+        windValEl.textContent = "-- mph";
+        windSubEl.textContent = "No wind reading";
+      }
+
+      // Barometer KPI
+      const baroValEl = document.getElementById("condBaroVal");
+      const baroSubEl = document.getElementById("condBaroSub");
+      if (baro != null && !Number.isNaN(baro)) {
+        const inhg = (baro * 0.02953).toFixed(2);
+        baroValEl.textContent = `${baro.toFixed(0)} hPa`;
+        if (prevBaro != null && !Number.isNaN(prevBaro)) {
+          const diff = baro - prevBaro;
+          const trendText = diff <= -0.5 ? `Falling (${diff.toFixed(1)} hPa/3h)`
+            : diff >= 0.5 ? `Rising (+${diff.toFixed(1)} hPa/3h)`
+            : `Steady (${inhg} inHg)`;
+          baroSubEl.textContent = trendText;
+        } else {
+          baroSubEl.textContent = `${inhg} inHg`;
+        }
+      } else {
+        baroValEl.textContent = "-- hPa";
+        baroSubEl.textContent = "Pressure unavailable";
+      }
+
+      // Weather KPI
+      const wxValEl = document.getElementById("condWxVal");
+      const wxSubEl = document.getElementById("condWxSub");
+      if (nwsSlot && nwsSlot.tempF != null) {
+        wxValEl.textContent = `${Math.round(nwsSlot.tempF)}°F`;
+        const pStr = nwsSlot.precipProb != null ? ` · ${Math.round(nwsSlot.precipProb)}% precip` : "";
+        wxSubEl.textContent = `${nwsSlot.shortForecast}${pStr}`;
+      } else if (wx && wx.tempF != null) {
+        const info = describeWeatherCode(wx.code);
+        wxValEl.textContent = `${Math.round(wx.tempF)}°F`;
+        wxSubEl.textContent = info.label;
+      } else {
+        wxValEl.textContent = "--°F";
+        wxSubEl.textContent = "Weather unavailable";
+      }
+
+      // NOAA Station KPI
+      const stValEl = document.getElementById("condTideStationVal");
+      const stSubEl = document.getElementById("condTideStationSub");
+      const stInfo = state.resolvedNoaaStation || (loc.noaaStation ? { id: loc.noaaStation, name: loc.name, miles: null } : null);
+      if (stInfo && stInfo.id) {
+        stValEl.textContent = `#${stInfo.id}`;
+        stSubEl.textContent = stInfo.miles != null
+          ? `${stInfo.name} (${stInfo.miles.toFixed(1)} mi)`
+          : (stInfo.name || "CO-OPS Station");
+      } else {
+        stValEl.textContent = loc.isTidal ? "Searching" : "Nontidal";
+        stSubEl.textContent = loc.isTidal ? "Nearest NOAA tide gauge" : "Stillwater / Inland spot";
+      }
+
+      // NOAA Tide Predictions list for selected date
+      const tideListEl = document.getElementById("condTideList");
+      const tideBadgeEl = document.getElementById("condTideBadge");
+      if (tideBadgeEl && stInfo?.id) {
+        tideBadgeEl.textContent = `NOAA #${stInfo.id}`;
+      }
+
+      const [y, m, d] = state.dateStr.split("-").map(Number);
+      const dayStart = new Date(y, m - 1, d, 0, 0, 0).getTime();
+      const dayEnd = dayStart + 86400000;
+      const dayTurns = (state.tideEvents || []).filter(t => t.timeMs >= dayStart && t.timeMs <= dayEnd);
+
+      if (dayTurns.length > 0) {
+        tideListEl.innerHTML = dayTurns.map(t => {
+          const minFromMidnight = Math.round((t.timeMs - dayStart) / 60000);
+          const isHigh = t.type === "H";
+          const ftStr = typeof t.valFt === "number" && !Number.isNaN(t.valFt) ? `${t.valFt.toFixed(1)} ft MLLW` : "NOAA Prediction";
+          return `
+            <div class="cond-row-item">
+              <div class="cond-row-left">
+                <span class="cond-row-title">${isHigh ? "▲ High Tide" : "▼ Low Tide"} · ${formatMinutes(minFromMidnight)}</span>
+                <span class="cond-row-sub">${t.stationName || "NOAA CO-OPS"}</span>
+              </div>
+              <div class="cond-row-right">${ftStr}</div>
+            </div>`;
+        }).join("");
+      } else {
+        tideListEl.innerHTML = `<div class="hero-meta" style="padding:8px 0;">No NOAA high/low tide predictions returned for this spot/date (stillwater or offshore of tide gauge).</div>`;
+      }
+
+      // NWS Hourly list
+      const hourlyListEl = document.getElementById("condHourlyList");
+      const nwsBadgeEl = document.getElementById("condNwsBadge");
+      if (nwsBadgeEl && state.nwsMeta?.gridId) {
+        nwsBadgeEl.textContent = `NWS ${state.nwsMeta.gridId} (${state.nwsMeta.gridX},${state.nwsMeta.gridY})`;
+      }
+
+      if (state.nwsHourly && state.nwsHourly.length > 0) {
+        hourlyListEl.innerHTML = state.nwsHourly.map(item => {
+          const isCur = item.hour === hourIdx;
+          const baroStr = item.pressureHpa != null ? `${item.pressureHpa.toFixed(0)} hPa · ` : "";
+          const precipStr = item.precipProb != null ? `${Math.round(item.precipProb)}%` : "";
+          return `
+            <div class="cond-row-item ${isCur ? "active-slot" : ""}">
+              <div class="cond-row-left">
+                <span class="cond-row-title">${item.timeLabel} · ${item.tempF != null ? Math.round(item.tempF) + "°F" : "--°F"} · ${item.shortForecast}</span>
+                <span class="cond-row-sub">Wind ${item.windSpeedText}${item.windDirText ? " " + item.windDirText : ""}</span>
+              </div>
+              <div class="cond-row-right">${baroStr}${precipStr}</div>
+            </div>`;
+        }).join("");
+      } else {
+        hourlyListEl.innerHTML = `<div class="hero-meta" style="padding:8px 0;">Syncing NWS hourly forecast for ${loc.lat.toFixed(4)}° N, ${Math.abs(loc.lon).toFixed(4)}° W...</div>`;
+      }
     }
 
     // Automatic Tidal vs. Stillwater Detection for Dropped Pins
@@ -3058,15 +3546,25 @@
       function switchPage(pageName) {
         activePage = pageName;
         const isForecast = pageName === "forecast";
+        const isConditions = pageName === "conditions";
+        const isBadges = pageName === "badges";
         document.getElementById("forecastPage").classList.toggle("active", isForecast);
-        document.getElementById("badgesPage").classList.toggle("active", !isForecast);
+        document.getElementById("conditionsPage").classList.toggle("active", isConditions);
+        document.getElementById("badgesPage").classList.toggle("active", isBadges);
         document.getElementById("tabForecastBtn").classList.toggle("active", isForecast);
-        document.getElementById("tabBadgesBtn").classList.toggle("active", !isForecast);
-        if (!isForecast) renderBadgesPage();
+        document.getElementById("tabConditionsBtn").classList.toggle("active", isConditions);
+        document.getElementById("tabBadgesBtn").classList.toggle("active", isBadges);
+        if (isConditions) renderConditionsPage();
+        if (isBadges) renderBadgesPage();
       }
 
       document.getElementById("tabForecastBtn").onclick = () => switchPage("forecast");
+      document.getElementById("tabConditionsBtn").onclick = () => {
+        switchPage("conditions");
+        fetchLiveFeeds();
+      };
       document.getElementById("tabBadgesBtn").onclick = () => switchPage("badges");
+      document.getElementById("condRefreshBtn").onclick = fetchLiveFeeds;
 
       document.querySelectorAll("[data-badge-filter]").forEach(btn => {
         btn.onclick = () => {
