@@ -2529,11 +2529,14 @@
           drivers.push({ text: `+${bonusPts} Multi-Factor Confluence`, cls: "driver-gold" });
         }
 
-        const rawSum = tidePts + baroPts + lightPts + solunarPts + usgsPts + seasonPts + bonusPts;
-        const rawScore = Math.max(0, Math.min(100, Math.round(Math.min(100, rawSum) * slackMult)));
+        // Add smooth sub-point precision from tide flow + solunar proximity so peaks don't tie across separate tides
+        const rawSum = tidePts + baroPts + lightPts + solunarPts + usgsPts + seasonPts + bonusPts + (bestSolunarRatio * 0.9);
+        const rawExact = Math.max(0, Math.min(100, Math.min(100, rawSum) * slackMult));
+        const rawScore = Math.round(rawExact);
 
         slots.push({
           min,
+          rawExact,
           rawScore,
           score: rawScore,
           phase,
@@ -2547,41 +2550,54 @@
       }
 
       // Normalize all slots against the rolling 7-day window (d-3..d+3) so:
-      // - Best conditions in the rolling 7 days = 100 (5.00 / 5 Fish)
-      // - Weakest conditions in the rolling 7 days = 20 (1.00 / 5 Fish)
-      // - Intermediate windows scale linearly across 20..100 in 0.25-fish steps
-      const bounds = getRolling7DayBounds(state.dateStr);
-      const span = Math.max(1, bounds.maxRaw - bounds.minRaw);
+      // - The single strongest window across the 7-day span = 100 (5.00 / 5 Fish)
+      // - The weakest window across the 7-day span = 20 (1.00 / 5 Fish)
+      // - Intermediate windows scale linearly across 20..95 (1.00..4.75 in 0.25-fish steps)
+      const bounds = getRolling7DayBounds(state.dateStr, slots);
+      const span = Math.max(0.5, bounds.maxRaw - bounds.minRaw);
       slots.forEach(s => {
-        const norm = Math.max(0, Math.min(1, (s.rawScore - bounds.minRaw) / span));
-        if (norm >= 0.995) {
+        const norm = Math.max(0, Math.min(1, (s.rawExact - bounds.minRaw) / span));
+        if (s.rawExact >= bounds.maxRaw - 0.05) {
           s.score = 100;
         } else {
-          // Floor to 0.25-fish steps (5 pts per 0.25 fish) so near-max hours step down cleanly (4.75, 4.50...)
+          // Floor to 0.25-fish steps (5 pts per 0.25 fish) capped at 4.75 (95 pts)
           const scaledUnits = Math.floor((1.0 + norm * 3.99) * 4) / 4;
           s.score = Math.max(20, Math.min(95, Math.round(scaledUnits * 20)));
         }
         s.drivers.unshift({
-          text: `7-Day Rel ${Math.round(norm * 100)}% (Raw ${s.rawScore} vs ${bounds.minRaw}–${bounds.maxRaw})`,
-          cls: norm >= 0.85 ? "driver-gold" : (norm >= 0.5 ? "driver-pos" : "")
+          text: `7-Day Rel ${Math.round(norm * 100)}% (${s.rawExact.toFixed(1)} vs ${bounds.minRaw.toFixed(1)}–${bounds.maxRaw.toFixed(1)})`,
+          cls: s.score === 100 ? "driver-gold" : (norm >= 0.7 ? "driver-pos" : "")
         });
       });
 
       state.daySlots = slots;
     }
 
-    function getRolling7DayBounds(centerDateStr) {
+    function getRolling7DayBounds(centerDateStr, currentDaySlots) {
       const [cy, cm, cd] = centerDateStr.split("-").map(Number);
-      let minRaw = 100;
-      let maxRaw = 0;
+      let minRaw = Infinity;
+      let maxRaw = -Infinity;
+
+      // Include every exact 5-minute slot of the currently viewed day
+      if (Array.isArray(currentDaySlots)) {
+        currentDaySlots.forEach(s => {
+          if (s.rawExact < minRaw) minRaw = s.rawExact;
+          if (s.rawExact > maxRaw) maxRaw = s.rawExact;
+        });
+      }
+
+      // Scan all 7 days (d-3 through d+3) in 10-minute increments
       for (let offset = -3; offset <= 3; offset++) {
         const dt = new Date(cy, cm - 1, cd + offset);
         const dStr = toLocalDateInput(dt);
-        for (let m = 0; m < 1440; m += 30) {
+        for (let m = 0; m < 1440; m += 10) {
           const val = evaluateRawScoreForDateMinute(dStr, m);
           if (val < minRaw) minRaw = val;
           if (val > maxRaw) maxRaw = val;
         }
+      }
+      if (!Number.isFinite(minRaw) || !Number.isFinite(maxRaw)) {
+        return { minRaw: 20, maxRaw: 85 };
       }
       return { minRaw, maxRaw };
     }
@@ -3217,8 +3233,8 @@ async function fetchLiveFeeds() {
       label.textContent = "SYNCING...";
 
       const [y, m, d] = state.dateStr.split("-").map(Number);
-      const prevDay = new Date(y, m - 1, d - 1);
-      const nextDay = new Date(y, m - 1, d + 1);
+      const prevDay = new Date(y, m - 1, d - 3);
+      const nextDay = new Date(y, m - 1, d + 3);
       const fmt = dt => `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, "0")}${String(dt.getDate()).padStart(2, "0")}`;
 
       const tasks = [];
@@ -3697,6 +3713,7 @@ async function fetchLiveFeeds() {
 
       function evaluateRawScoreForDateMinute(targetDateStr, min) {
         const loc = getActiveLocation();
+        const isSameDay = targetDateStr === state.dateStr;
         const [ty, tm, td] = targetDateStr.split("-").map(Number);
         const dayStartMs = new Date(ty, tm - 1, td, 0, 0, 0).getTime();
         const slotMs = dayStartMs + min * 60000;
@@ -3708,7 +3725,7 @@ async function fetchLiveFeeds() {
         const isShoulder = tm === 3 || tm === 4 || tm === 9 || tm === 10;
 
         let windShiftMin = 0;
-        if (state.windSeries && state.windSeries[hourIdx]) {
+        if (isSameDay && state.windSeries && state.windSeries[hourIdx]) {
           const w = state.windSeries[hourIdx];
           const rad = ((w.dir - loc.axisDeg) * Math.PI) / 180;
           windShiftMin = Math.max(-25, Math.min(25, Math.round(Math.cos(rad) * w.speed * 1.1)));
@@ -3717,12 +3734,15 @@ async function fetchLiveFeeds() {
         let tidePts = 18;
         let slackMult = 1.0;
         let strongCurrent = false;
+        let flowStrength = 0;
 
         if (loc.isTidal) {
-          const turns = (state.tideEvents && state.tideEvents.length >= 2)
-            ? state.tideEvents
-            : generateFallbackTideTurns(targetDateStr);
           const shiftedMs = slotMs - windShiftMin * 60000;
+          const liveTurns = state.tideEvents;
+          const hasCoveringLiveTurns = Array.isArray(liveTurns) && liveTurns.length >= 2 &&
+            shiftedMs >= liveTurns[0].timeMs && shiftedMs <= liveTurns[liveTurns.length - 1].timeMs;
+          const turns = hasCoveringLiveTurns ? liveTurns : generateFallbackTideTurns(targetDateStr);
+
           let prevTurn = turns[0];
           let nextTurn = turns[turns.length - 1];
           for (let i = 0; i < turns.length - 1; i++) {
@@ -3734,7 +3754,7 @@ async function fetchLiveFeeds() {
           }
           const span = Math.max(1, nextTurn.timeMs - prevTurn.timeMs);
           const progress = Math.max(0, Math.min(1, (shiftedMs - prevTurn.timeMs) / span));
-          const flowStrength = Math.sin(progress * Math.PI);
+          flowStrength = Math.sin(progress * Math.PI);
           const isIncoming = prevTurn.type === "L" && nextTurn.type === "H";
           const nearestSlackMin = Math.min(
             Math.abs(shiftedMs - prevTurn.timeMs) / 60000,
@@ -3751,7 +3771,7 @@ async function fetchLiveFeeds() {
           }
         } else {
           let windDriftPts = 0;
-          if (state.windSeries && state.windSeries[hourIdx]) {
+          if (isSameDay && state.windSeries && state.windSeries[hourIdx]) {
             const spd = state.windSeries[hourIdx].speed;
             if (spd >= 8 && spd <= 16) { windDriftPts = 3; strongCurrent = true; }
             else if (spd > 19) windDriftPts = -3;
@@ -3761,14 +3781,14 @@ async function fetchLiveFeeds() {
 
         let baroPts = 7;
         let preFrontSurge = false;
-        if (state.baroSeries && state.baroSeries[hourIdx] != null) {
+        if (isSameDay && state.baroSeries && state.baroSeries[hourIdx] != null) {
           const curP = state.baroSeries[hourIdx];
           const prevP = state.baroSeries[Math.max(0, hourIdx - 3)];
           const delta = curP - prevP;
           if (delta <= -1.6) { baroPts = 15; preFrontSurge = true; }
-          else if (delta <= -0.5) baroPts = 11;
-          else if (delta >= 2.8) baroPts = 2;
-          else if (delta >= 1.2) baroPts = 5;
+          else if (delta <= -0.5) { baroPts = 11; }
+          else if (delta >= 2.8) { baroPts = 2; }
+          else if (delta >= 1.2) { baroPts = 5; }
         }
 
         const dawnDiff = circularMinDiff(min, solar.sunriseMin);
@@ -3782,12 +3802,16 @@ async function fetchLiveFeeds() {
 
         let solunarPts = 2;
         let isMajorSolunar = false;
+        let bestSolunarRatio = 0;
         (moon.windows || []).forEach(w => {
           const dMin = circularMinDiff(min, w.centerMin);
           if (dMin <= w.halfSpanMin) {
             const ratio = 1 - dMin / w.halfSpanMin;
             const pts = w.major ? Math.round(10 + ratio * 4) : Math.round(6 + ratio * 2);
-            if (pts > solunarPts) solunarPts = pts;
+            if (pts > solunarPts || (pts === solunarPts && ratio > bestSolunarRatio)) {
+              solunarPts = pts;
+              bestSolunarRatio = ratio;
+            }
             if (w.major && pts >= 12) isMajorSolunar = true;
           }
         });
@@ -3796,7 +3820,7 @@ async function fetchLiveFeeds() {
         const locWt = getLocationWaterTemp(loc);
         const tempF = locWt && locWt.tempF != null
           ? locWt.tempF
-          : (state.usgsData ? state.usgsData.tempF : null);
+          : estimateSeasonalWaterTempF(loc, targetDateStr, null);
         const cfs = state.usgsData ? state.usgsData.cfs : null;
         if (tempF != null) {
           if (tempF >= 58 && tempF <= 78) usgsPts += 5;
@@ -3820,16 +3844,16 @@ async function fetchLiveFeeds() {
           bonusPts = triggerCount >= 3 ? 9 : 6;
         }
 
-        const rawSum = tidePts + baroPts + lightPts + solunarPts + usgsPts + seasonPts + bonusPts;
-        return Math.max(0, Math.min(100, Math.round(Math.min(100, rawSum) * slackMult)));
+        const rawSum = tidePts + baroPts + lightPts + solunarPts + usgsPts + seasonPts + bonusPts + (bestSolunarRatio * 0.9);
+        return Math.max(0, Math.min(100, Math.min(100, rawSum) * slackMult));
       }
 
       function evaluateScoreForDateMinute(targetDateStr, min) {
-        const raw = evaluateRawScoreForDateMinute(targetDateStr, min);
-        const bounds = getRolling7DayBounds(targetDateStr);
-        const span = Math.max(1, bounds.maxRaw - bounds.minRaw);
-        const norm = Math.max(0, Math.min(1, (raw - bounds.minRaw) / span));
-        if (norm >= 0.995) return 100;
+        const rawExact = evaluateRawScoreForDateMinute(targetDateStr, min);
+        const bounds = getRolling7DayBounds(targetDateStr, null);
+        const span = Math.max(0.5, bounds.maxRaw - bounds.minRaw);
+        const norm = Math.max(0, Math.min(1, (rawExact - bounds.minRaw) / span));
+        if (rawExact >= bounds.maxRaw - 0.05) return 100;
         const scaledUnits = Math.floor((1.0 + norm * 3.99) * 4) / 4;
         return Math.max(20, Math.min(95, Math.round(scaledUnits * 20)));
       }
