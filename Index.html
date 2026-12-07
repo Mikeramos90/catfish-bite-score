@@ -2560,23 +2560,21 @@
       slots.forEach(s => {
         const isSingle7DayPeak = (state.dateStr === bounds7.bestDateStr && s.min === bounds7.bestMin);
         const linearNorm = Math.max(0, Math.min(1, (s.rawExact - bounds7.minRaw) / span7));
-        if (isSingle7DayPeak) {
-          s.score = 100;
-        } else {
-          const curvedNorm = Math.pow(Math.min(0.985, linearNorm), 1.85);
-          const rawUnits = 1.0 + curvedNorm * 3.75; // 1.00 .. 4.75
-          let steppedUnits = Math.floor(rawUnits * 4 + 1e-6) / 4;
-          if ((s.triggerCount || 0) < 2) {
-            steppedUnits = Math.min(3.5, steppedUnits);
-          }
-          s.score = Math.max(20, Math.min(95, Math.round(steppedUnits * 20)));
+        const curvedNorm = Math.pow(Math.min(0.985, linearNorm), 1.85);
+        const rawUnits = 1.0 + curvedNorm * 3.75; // 1.00 .. 4.75
+        let steppedUnits = Math.floor(rawUnits * 4 + 1e-6) / 4;
+        if ((s.triggerCount || 0) < 2) {
+          steppedUnits = Math.min(3.5, steppedUnits);
         }
+        const preMultScore = Math.max(0, Math.min(100, Math.round(steppedUnits * 20)));
+        // Apply 50% multiplier at the end of the calculation (never 5/5 unless unpenalized)
+        s.score = Math.round(preMultScore * 0.5);
         const relPct = Math.round(linearNorm * 100);
         s.drivers.unshift({
           text: isSingle7DayPeak
-            ? `7-Day #1 Peak (${s.rawExact.toFixed(1)} max)`
-            : `7-Day Rel ${relPct}% · ${s.triggerCount || 0} Triggers (${s.rawExact.toFixed(1)})`,
-          cls: s.score === 100 ? "driver-gold" : (s.score >= 75 ? "driver-pos" : "")
+            ? `7-Day #1 Peak (${s.rawExact.toFixed(1)} · 50% mult)`
+            : `7-Day Rel ${relPct}% · ${s.triggerCount || 0} Triggers (${s.rawExact.toFixed(1)} · 50% mult)`,
+          cls: s.score >= 45 ? "driver-gold" : (s.score >= 30 ? "driver-pos" : "")
         });
       });
 
@@ -2594,18 +2592,19 @@
     }
 
     function renderCatfishScale(score) {
-      // 100 score = 5.00 catfish (20 pts per whole catfish; e.g. 65 -> 3 / 5 fish)
-      const wholeFish = Math.max(0, Math.min(5, Math.round(score / 20)));
-      const totalUnits = score >= 100 ? 5 : Math.max(0, Math.min(4.75, Math.floor((score / 20) * 4 + 1e-6) / 4));
+      const clampedScore = Math.max(0, Math.min(100, Number(score) || 0));
+      const rating5 = clampedScore >= 100 ? 5.0 : Math.max(0, Math.min(4.75, Math.floor((clampedScore / 20) * 4 + 1e-6) / 4));
+      const wholeFish = clampedScore >= 100 ? 5 : Math.max(0, Math.min(4, Math.floor(rating5 + 1e-9)));
+      const totalUnits = rating5;
       const fullCount = wholeFish;
-      const frac = 0;
-      const hasFrac = false;
+      const frac = Math.round((rating5 - wholeFish) * 4) / 4;
+      const hasFrac = frac > 0 && clampedScore < 100;
 
       const labelEl = document.getElementById("catfishScaleLabel");
       const descEl = document.getElementById("catfishScaleDesc");
       const rowEl = document.getElementById("catfishScaleRow");
 
-      if (labelEl) labelEl.textContent = `${score} pts · ${wholeFish} / 5 Fish`;
+      if (labelEl) labelEl.textContent = `${rating5.toFixed(2).replace(/\.00$/, "")} / 5 Fish (${clampedScore} pts)`;
       if (descEl) {
         if (fullCount > 0 && hasFrac) descEl.textContent = `${fullCount} full + ${frac}x`;
         else if (hasFrac) descEl.textContent = `${frac}x catfish`;
@@ -2700,7 +2699,7 @@
       }
       peaks.sort((a, b) => a.min - b.min);
       document.getElementById("peaksRow").innerHTML = peaks.map(p => {
-        const u = (p.score >= 100 ? 5 : Math.max(0, Math.min(4.75, Math.floor((p.score / 20) * 4 + 1e-6) / 4))).toFixed(2).replace(/\.00$/, "");
+        const u = Math.max(0, Math.min(4, Math.floor((p.score / 20) * 4 + 1e-6) / 4)).toFixed(2).replace(/\.00$/, "");
         return `
           <div class="peak-chip" data-min="${p.min}">
             <div class="peak-time">${formatMinutes(p.min)}</div>
@@ -3695,6 +3694,10 @@ async function fetchLiveFeeds() {
         fetchLiveFeeds();
       };
 
+      function snapQuarter(val) {
+        return Math.round(val * 4) / 4;
+      }
+
       function computeSubtractiveSlotMetrics(targetDateStr, min, isSameDay) {
         const loc = getActiveLocation();
         const [ty, tm, td] = targetDateStr.split("-").map(Number);
@@ -3703,12 +3706,11 @@ async function fetchLiveFeeds() {
         const hourIdx = Math.floor(min / 60);
         const solar = getSolarTimes(targetDateStr, loc.lat, loc.lon);
         const moon = getMoonPhaseAndWindows(targetDateStr, loc.lon);
-        const bias = getLocationBias(loc.id);
 
         const drivers = [];
         let deductions = 0;
 
-        // 1. Water Temperature (USGS / location temp or seasonal estimate vs. 58°F–78°F prime)
+        // 1. Water Temperature (0.00 to -1.50 in 0.25 increments; min -0.25 if off prime)
         const locWt = getLocationWaterTemp(loc);
         const rawTempF = (locWt && locWt.tempF != null)
           ? locWt.tempF
@@ -3720,56 +3722,48 @@ async function fetchLiveFeeds() {
           wtSrc = "Winter Est.";
         }
 
+        let tempPen = 0;
         if (tempF == null || Number.isNaN(tempF)) {
-          deductions += 0.65;
-          drivers.push({ text: `-0.65 Water Temp Unverified`, cls: "driver-neg" });
-        } else if (tempF < 45) {
-          deductions += 1.50;
-          drivers.push({ text: `-1.50 Water ${tempF.toFixed(1)}°F Winter (${wtSrc})`, cls: "driver-neg" });
-        } else if (tempF < 52) {
-          deductions += 1.00;
-          drivers.push({ text: `-1.00 Water ${tempF.toFixed(1)}°F Cold (${wtSrc})`, cls: "driver-neg" });
+          tempPen = 0.50;
+          drivers.push({ text: `-0.50 Water Temp Unverified`, cls: "driver-neg" });
+        } else if (tempF < 44 || tempF > 84) {
+          tempPen = 1.50;
+          drivers.push({ text: `-1.50 Water ${tempF.toFixed(1)}°F Extreme (${wtSrc})`, cls: "driver-neg" });
+        } else if (tempF < 48 || tempF > 81) {
+          tempPen = 1.25;
+          drivers.push({ text: `-1.25 Water ${tempF.toFixed(1)}°F Slump (${wtSrc})`, cls: "driver-neg" });
+        } else if (tempF < 52 || tempF > 79) {
+          tempPen = 1.00;
+          drivers.push({ text: `-1.00 Water ${tempF.toFixed(1)}°F Off-Season (${wtSrc})`, cls: "driver-neg" });
+        } else if (tempF < 55 || tempF > 78) {
+          tempPen = 0.75;
+          drivers.push({ text: `-0.75 Water ${tempF.toFixed(1)}°F Cool/Warm (${wtSrc})`, cls: "driver-neg" });
+        } else if (tempF < 57) {
+          tempPen = 0.50;
+          drivers.push({ text: `-0.50 Water ${tempF.toFixed(1)}°F Slightly Cool (${wtSrc})`, cls: "" });
         } else if (tempF < 58) {
-          deductions += 0.60;
-          drivers.push({ text: `-0.60 Water ${tempF.toFixed(1)}°F Cool (${wtSrc})`, cls: "driver-neg" });
-        } else if (tempF > 78) {
-          deductions += 0.45;
-          drivers.push({ text: `-0.45 Water ${tempF.toFixed(1)}°F Above Prime (${wtSrc})`, cls: "" });
+          tempPen = 0.25;
+          drivers.push({ text: `-0.25 Water ${tempF.toFixed(1)}°F Edge of Prime (${wtSrc})`, cls: "" });
         } else {
-          drivers.push({ text: `0.00 Water ${tempF.toFixed(1)}°F Prime (${wtSrc})`, cls: "driver-pos" });
+          tempPen = 0;
+          drivers.push({ text: `0.00 Water ${tempF.toFixed(1)}°F Ideal (${wtSrc})`, cls: "driver-pos" });
         }
+        deductions += tempPen;
 
-        // 2. Wind Speed & Channel Axis Alignment (also shifts tidal timing)
+        // 2. Tidal Flow / Current (0.00 to -1.50 in 0.25 increments; min -0.25 if off peak)
         let windShiftMin = 0;
         const windObj = (isSameDay && state.windSeries && state.windSeries[hourIdx]) ? state.windSeries[hourIdx] : null;
         if (windObj && typeof windObj.speed === "number") {
           const rad = (((windObj.dir || 0) - (loc.axisDeg || 0)) * Math.PI) / 180;
           const axisAlign = Math.cos(rad);
           windShiftMin = Math.max(-25, Math.min(25, Math.round(axisAlign * windObj.speed * 1.1)));
-          if (windObj.speed > 18) {
-            deductions += 0.70;
-            drivers.push({ text: `-0.70 High Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
-          } else if (windObj.speed >= 10 && axisAlign < -0.35) {
-            deductions += 0.55;
-            drivers.push({ text: `-0.55 Opposing Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
-          } else if (windObj.speed >= 10) {
-            deductions += 0.30;
-            drivers.push({ text: `-0.30 Brisk Wind (${Math.round(windObj.speed)} mph)`, cls: "" });
-          } else if (windObj.speed < 4) {
-            deductions += 0.30;
-            drivers.push({ text: `-0.30 Calm Wind (${Math.round(windObj.speed)} mph)`, cls: "" });
-          } else {
-            drivers.push({ text: `0.00 Wind ${Math.round(windObj.speed)} mph`, cls: "driver-pos" });
-          }
-        } else {
-          deductions += 0.25;
-          drivers.push({ text: `-0.25 Wind Data Est.`, cls: "" });
         }
 
-        // 3. Tide Stage, Current Flow Strength & Slack Proximity
         let flowStrength = 0;
         let phase = "Moving Flow";
         let isIncoming = false;
+        let tidePen = 0;
+
         if (loc.isTidal) {
           const shiftedMs = slotMs - windShiftMin * 60000;
           const liveTurns = state.tideEvents;
@@ -3795,60 +3789,118 @@ async function fetchLiveFeeds() {
             Math.abs(nextTurn.timeMs - shiftedMs) / 60000
           );
 
-          if (nearestSlackMin <= 35) {
-            phase = isIncoming ? "Slack / Early Flood" : "Slack / Early Ebb";
-            deductions += 1.50;
+          if (nearestSlackMin <= 25) {
+            phase = isIncoming ? "Slack / Dead Flood" : "Slack / Dead Ebb";
+            tidePen = 1.50;
             drivers.push({ text: `-1.50 Slack Tide (${Math.round(nearestSlackMin)}m)`, cls: "driver-neg" });
-          } else if (flowStrength < 0.50) {
+          } else if (nearestSlackMin <= 40 || flowStrength < 0.25) {
+            phase = isIncoming ? "Very Weak Incoming" : "Very Weak Outgoing";
+            tidePen = 1.25;
+            drivers.push({ text: `-1.25 Very Weak Flow (${Math.round(flowStrength * 100)}%)`, cls: "driver-neg" });
+          } else if (flowStrength < 0.45) {
+            phase = isIncoming ? "Sluggish Incoming" : "Sluggish Outgoing";
+            tidePen = 1.00;
+            drivers.push({ text: `-1.00 Sluggish Flow (${Math.round(flowStrength * 100)}%)`, cls: "driver-neg" });
+          } else if (flowStrength < 0.65) {
             phase = isIncoming ? "Light Incoming Flow" : "Light Outgoing Flow";
-            deductions += 0.75;
-            drivers.push({ text: `-0.75 Weak Flow (${Math.round(flowStrength * 100)}%)`, cls: "driver-neg" });
-          } else if (flowStrength < 0.85) {
+            tidePen = 0.75;
+            drivers.push({ text: `-0.75 Light Flow (${Math.round(flowStrength * 100)}%)`, cls: "driver-neg" });
+          } else if (flowStrength < 0.80) {
             phase = isIncoming ? "Moderate Incoming Flow" : "Moderate Outgoing Flow";
-            deductions += 0.35;
-            drivers.push({ text: `-0.35 Sub-Peak Flow (${Math.round(flowStrength * 100)}%)`, cls: "" });
+            tidePen = 0.50;
+            drivers.push({ text: `-0.50 Moderate Flow (${Math.round(flowStrength * 100)}%)`, cls: "" });
+          } else if (flowStrength < 0.92) {
+            phase = isIncoming ? "Good Incoming Flow" : "Good Outgoing Flow";
+            tidePen = 0.25;
+            drivers.push({ text: `-0.25 Off-Peak Flow (${Math.round(flowStrength * 100)}%)`, cls: "" });
           } else {
             phase = isIncoming ? "Peak Incoming Flow" : "Peak Outgoing Flow";
-            drivers.push({ text: `0.00 Peak Flow (${Math.round(flowStrength * 100)}%)`, cls: "driver-pos" });
+            tidePen = 0;
+            drivers.push({ text: `0.00 Peak Current (${Math.round(flowStrength * 100)}%)`, cls: "driver-pos" });
           }
         } else {
           const spd = windObj && typeof windObj.speed === "number" ? windObj.speed : 0;
-          if (spd >= 8 && spd <= 16) {
+          if (spd >= 10 && spd <= 15) {
             flowStrength = 0.85;
-            phase = "Active Wind Chop";
-            deductions += 0.25;
+            phase = "Ideal Reservoir Chop";
+            tidePen = 0.25;
             drivers.push({ text: `-0.25 Non-Tidal Chop`, cls: "" });
+          } else if (spd >= 6) {
+            flowStrength = 0.55;
+            phase = "Light Reservoir Drift";
+            tidePen = 0.75;
+            drivers.push({ text: `-0.75 Light Reservoir Drift`, cls: "driver-neg" });
           } else {
-            flowStrength = 0.30;
-            phase = "Calm / Flat Water";
-            deductions += 0.75;
-            drivers.push({ text: `-0.75 Low Reservoir Flow`, cls: "driver-neg" });
+            flowStrength = 0.25;
+            phase = "Flat / Stillwater";
+            tidePen = 1.25;
+            drivers.push({ text: `-1.25 Flat Reservoir`, cls: "driver-neg" });
           }
         }
+        deductions += tidePen;
 
-        // 4. Barometric Pressure 3h Trend & Level (hPa)
+        // 3. Barometric Pressure & Trend (0.00 to -1.00 in 0.25 increments)
+        let baroPen = 0;
         if (isSameDay && state.baroSeries && state.baroSeries[hourIdx] != null) {
           const curP = state.baroSeries[hourIdx];
           const prevP = state.baroSeries[Math.max(0, hourIdx - 3)];
           const delta = curP - prevP;
           if (delta >= 2.5) {
-            deductions += 1.00;
-            drivers.push({ text: `-1.00 Post-Front Spike (+${delta.toFixed(1)} hPa)`, cls: "driver-neg" });
-          } else if (delta >= 0.8) {
-            deductions += 0.50;
-            drivers.push({ text: `-0.50 Rising Barometer (+${delta.toFixed(1)} hPa)`, cls: "" });
-          } else if (curP < 1009 || curP > 1022) {
-            deductions += 0.35;
-            drivers.push({ text: `-0.35 Barometer ${curP.toFixed(0)} hPa`, cls: "" });
+            baroPen = 1.00;
+            drivers.push({ text: `-1.00 Sharp Post-Front Rise (+${delta.toFixed(1)} hPa)`, cls: "driver-neg" });
+          } else if (delta >= 1.4 || curP > 1025 || curP < 1004) {
+            baroPen = 0.75;
+            drivers.push({ text: `-0.75 Unsettled Pressure (${curP.toFixed(0)} hPa)`, cls: "driver-neg" });
+          } else if (delta >= 0.7 || curP > 1021 || curP < 1008) {
+            baroPen = 0.50;
+            drivers.push({ text: `-0.50 Shifting Pressure (${curP.toFixed(0)} hPa)`, cls: "" });
+          } else if (Math.abs(delta) >= 0.3 || curP > 1018 || curP < 1011) {
+            baroPen = 0.25;
+            drivers.push({ text: `-0.25 Minor Baro Variance (${curP.toFixed(0)} hPa)`, cls: "" });
           } else {
-            drivers.push({ text: `0.00 Barometer ${delta <= -0.5 ? "Falling" : "Steady"} (${curP.toFixed(0)} hPa)`, cls: "driver-pos" });
+            baroPen = 0;
+            drivers.push({ text: `0.00 Ideal Barometer (${curP.toFixed(0)} hPa)`, cls: "driver-pos" });
           }
         } else {
-          deductions += 0.35;
-          drivers.push({ text: `-0.35 Baro Trend Unverified`, cls: "" });
+          baroPen = 0.25;
+          drivers.push({ text: `-0.25 Baro Trend Unverified`, cls: "" });
         }
+        deductions += baroPen;
 
-        // 5. Solunar Window Alignment (major peak vs. minor/edge vs. outside)
+        // 4. Wind & Weather (0.00 to -1.00 in 0.25 increments)
+        const wxSlot = (isSameDay && state.weatherSeries && state.weatherSeries[hourIdx]) ? state.weatherSeries[hourIdx] : state.weatherNow;
+        const precipProb = wxSlot && typeof wxSlot.precipProb === "number" ? wxSlot.precipProb : (state.weatherNow && typeof state.weatherNow.precipProb === "number" ? state.weatherNow.precipProb : null);
+        const wxCode = wxSlot && typeof wxSlot.code === "number" ? wxSlot.code : (state.weatherNow && typeof state.weatherNow.code === "number" ? state.weatherNow.code : null);
+        const isStormOrHeavyRain = (wxCode != null && wxCode >= 95) || (precipProb != null && precipProb >= 80);
+        const isWet = (wxCode != null && ((wxCode >= 51 && wxCode <= 67) || (wxCode >= 80 && wxCode <= 82))) || (precipProb != null && precipProb >= 50);
+
+        let windWxPen = 0;
+        if (windObj && typeof windObj.speed === "number") {
+          const rad = (((windObj.dir || 0) - (loc.axisDeg || 0)) * Math.PI) / 180;
+          const axisAlign = Math.cos(rad);
+          if (windObj.speed > 20 || isStormOrHeavyRain) {
+            windWxPen = 1.00;
+            drivers.push({ text: `-1.00 Rough Wind/Weather (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
+          } else if (windObj.speed > 15 || (windObj.speed >= 10 && axisAlign < -0.5) || isWet) {
+            windWxPen = 0.75;
+            drivers.push({ text: `-0.75 Gusty/Wet Conditions (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
+          } else if (windObj.speed >= 10 || (precipProb != null && precipProb >= 30)) {
+            windWxPen = 0.50;
+            drivers.push({ text: `-0.50 Brisk Wind/Chop (${Math.round(windObj.speed)} mph)`, cls: "" });
+          } else if (windObj.speed < 3 || windObj.speed > 7) {
+            windWxPen = 0.25;
+            drivers.push({ text: `-0.25 Light Breeze/Calm (${Math.round(windObj.speed)} mph)`, cls: "" });
+          } else {
+            windWxPen = 0;
+            drivers.push({ text: `0.00 Clean Wind & Weather (${Math.round(windObj.speed)} mph)`, cls: "driver-pos" });
+          }
+        } else {
+          windWxPen = 0.25;
+          drivers.push({ text: `-0.25 Wind/Wx Est.`, cls: "" });
+        }
+        deductions += windWxPen;
+
+        // 5. Feeding Window / Solunar & Solar Alignment (0.00 to -1.00 in 0.25 increments)
         let bestMajorRatio = 0;
         let anySolunar = false;
         (moon.windows || []).forEach(w => {
@@ -3859,66 +3911,43 @@ async function fetchLiveFeeds() {
             if (w.major && ratio > bestMajorRatio) bestMajorRatio = ratio;
           }
         });
-        if (bestMajorRatio >= 0.50) {
-          drivers.push({ text: `0.00 Peak Major Solunar (${Math.round(bestMajorRatio * 100)}%)`, cls: "driver-pos" });
-        } else if (anySolunar) {
-          deductions += 0.50;
-          drivers.push({ text: `-0.50 Minor / Edge Solunar`, cls: "" });
-        } else {
-          deductions += 0.90;
-          drivers.push({ text: `-0.90 Outside Solunar`, cls: "driver-neg" });
-        }
-
-        // 6. River Discharge / Runoff (USGS cfs) & Precipitation Probability
-        const cfs = state.usgsData ? state.usgsData.cfs : null;
-        if (loc.isTidal && cfs != null) {
-          if (cfs > 4500) {
-            deductions += 0.65;
-            drivers.push({ text: `-0.65 High Runoff (${Math.round(cfs)} cfs)`, cls: "driver-neg" });
-          } else if (cfs < 120) {
-            deductions += 0.40;
-            drivers.push({ text: `-0.40 Low River Flow (${Math.round(cfs)} cfs)`, cls: "" });
-          }
-        }
-        const wxSlot = (isSameDay && state.weatherSeries && state.weatherSeries[hourIdx]) ? state.weatherSeries[hourIdx] : state.weatherNow;
-        const precipProb = wxSlot && typeof wxSlot.precipProb === "number" ? wxSlot.precipProb : (state.weatherNow && typeof state.weatherNow.precipProb === "number" ? state.weatherNow.precipProb : null);
-        const wxCode = wxSlot && typeof wxSlot.code === "number" ? wxSlot.code : (state.weatherNow && typeof state.weatherNow.code === "number" ? state.weatherNow.code : null);
-        const isRainCode = wxCode != null && ((wxCode >= 51 && wxCode <= 67) || (wxCode >= 80 && wxCode <= 82) || wxCode >= 95);
-        if (precipProb != null && precipProb >= 80) {
-          deductions += 0.65;
-          drivers.push({ text: `-0.65 Heavy Rain Risk (${precipProb}%)`, cls: "driver-neg" });
-        } else if ((precipProb != null && precipProb >= 50) || isRainCode) {
-          const pLabel = precipProb != null ? `${precipProb}%` : "Rain";
-          deductions += 0.45;
-          drivers.push({ text: `-0.45 Rain / Wet Weather (${pLabel})`, cls: "driver-neg" });
-        }
-
-        // 7. Solar Low-Light / Dawn-Dusk Check
         const dawnDiff = circularMinDiff(min, solar.sunriseMin);
         const duskDiff = circularMinDiff(min, solar.sunsetMin);
         const isNight = min < solar.sunriseMin || min > solar.sunsetMin;
         const isLowLight = isNight || dawnDiff <= 65 || duskDiff <= 70;
-        if (!isLowLight) {
-          deductions += 0.45;
-          drivers.push({ text: `-0.45 Bright Midday Sun`, cls: "" });
-        } else {
-          drivers.push({ text: `0.00 Low-Light / Night`, cls: "driver-pos" });
-        }
 
-        const fishRatingRaw = Math.max(0, Math.min(5, 5.0 - deductions));
-        // Floor to 0.25 fish steps so NO rating is ever rounded up to 5.00 unless deductions === 0
-        const fishSteps = fishRatingRaw >= 5.0 - 1e-9 ? 20 : Math.min(19, Math.floor(fishRatingRaw * 4 + 1e-9));
-        const preMultiplierScore = Math.max(0, Math.min(100, fishSteps * 5));
-        // Apply 50% multiplier at the end of the calculation
-        const score = Math.round(preMultiplierScore * 0.5);
-        const rawExact = score;
+        let windowPen = 0;
+        if (bestMajorRatio >= 0.45 && isLowLight) {
+          windowPen = 0;
+          drivers.push({ text: `0.00 Prime Solunar + Low-Light`, cls: "driver-pos" });
+        } else if (bestMajorRatio >= 0.45 || (anySolunar && isLowLight)) {
+          windowPen = 0.25;
+          drivers.push({ text: `-0.25 Edge of Prime Window`, cls: "" });
+        } else if (anySolunar || isLowLight) {
+          windowPen = 0.50;
+          drivers.push({ text: `-0.50 Secondary Bite Window`, cls: "" });
+        } else if (dawnDiff <= 140 || duskDiff <= 140) {
+          windowPen = 0.75;
+          drivers.push({ text: `-0.75 Off-Peak Window`, cls: "driver-neg" });
+        } else {
+          windowPen = 1.00;
+          drivers.push({ text: `-1.00 Midday Dead Stretch`, cls: "driver-neg" });
+        }
+        deductions += windowPen;
+
+        const totalDeductions = snapQuarter(deductions);
+        const rating5 = totalDeductions <= 0
+          ? 5.0
+          : Math.max(0, Math.min(4.75, snapQuarter(5.0 - totalDeductions)));
+        const score = Math.round(rating5 * 20);
+        const rawExact = rating5;
 
         drivers.unshift({
-          text: `Subtractive ${(score / 20).toFixed(2)} / 5 (-${deductions.toFixed(2)} · 50% mult)`,
-          cls: score >= 75 ? "driver-gold" : (score >= 50 ? "driver-pos" : "")
+          text: `Subtractive ${rating5.toFixed(2)} / 5 (-${totalDeductions.toFixed(2)} · No Mult)`,
+          cls: rating5 >= 4.0 ? "driver-gold" : (rating5 >= 2.5 ? "driver-pos" : "driver-neg")
         });
 
-        return { score, rawExact, phase, drivers };
+        return { score, rawExact, rating5, phase, drivers };
       }
 
       function evaluateRawScoreForDateMinute(targetDateStr, min) {
@@ -3930,13 +3959,15 @@ async function fetchLiveFeeds() {
       }
 
       function computeDayModel() {
+        const isSameDay = state.dateStr === toLocalDateInput(new Date());
         const slots = [];
         for (let min = 0; min < 1440; min += 5) {
-          const m = computeSubtractiveSlotMetrics(state.dateStr, min, true);
+          const m = computeSubtractiveSlotMetrics(state.dateStr, min, isSameDay);
           slots.push({
             min,
             rawUncapped: m.rawExact,
             rawExact: m.rawExact,
+            rating5: m.rating5,
             rawScore: m.score,
             score: m.score,
             phase: m.phase,
@@ -4473,23 +4504,21 @@ async function fetchLiveFeeds() {
       slots.forEach(s => {
         const isSingle7DayPeak = (state.dateStr === bounds7.bestDateStr && s.min === bounds7.bestMin);
         const linearNorm = Math.max(0, Math.min(1, (s.rawExact - bounds7.minRaw) / span7));
-        if (isSingle7DayPeak) {
-          s.score = 100;
-        } else {
-          const curvedNorm = Math.pow(Math.min(0.985, linearNorm), 1.85);
-          const rawUnits = 1.0 + curvedNorm * 3.75; // 1.00 .. 4.75
-          let steppedUnits = Math.floor(rawUnits * 4 + 1e-6) / 4;
-          if ((s.triggerCount || 0) < 2) {
-            steppedUnits = Math.min(3.5, steppedUnits);
-          }
-          s.score = Math.max(20, Math.min(95, Math.round(steppedUnits * 20)));
+        const curvedNorm = Math.pow(Math.min(0.985, linearNorm), 1.85);
+        const rawUnits = 1.0 + curvedNorm * 3.75; // 1.00 .. 4.75
+        let steppedUnits = Math.floor(rawUnits * 4 + 1e-6) / 4;
+        if ((s.triggerCount || 0) < 2) {
+          steppedUnits = Math.min(3.5, steppedUnits);
         }
+        const preMultScore = Math.max(0, Math.min(100, Math.round(steppedUnits * 20)));
+        // Apply 50% multiplier at the end of the calculation (never 5/5 unless unpenalized)
+        s.score = Math.round(preMultScore * 0.5);
         const relPct = Math.round(linearNorm * 100);
         s.drivers.unshift({
           text: isSingle7DayPeak
-            ? `7-Day #1 Peak (${s.rawExact.toFixed(1)} max)`
-            : `7-Day Rel ${relPct}% · ${s.triggerCount || 0} Triggers (${s.rawExact.toFixed(1)})`,
-          cls: s.score === 100 ? "driver-gold" : (s.score >= 75 ? "driver-pos" : "")
+            ? `7-Day #1 Peak (${s.rawExact.toFixed(1)} · 50% mult)`
+            : `7-Day Rel ${relPct}% · ${s.triggerCount || 0} Triggers (${s.rawExact.toFixed(1)} · 50% mult)`,
+          cls: s.score >= 45 ? "driver-gold" : (s.score >= 30 ? "driver-pos" : "")
         });
       });
 
