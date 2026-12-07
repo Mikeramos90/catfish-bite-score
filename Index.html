@@ -2594,17 +2594,18 @@
     }
 
     function renderCatfishScale(score) {
-      // 100 score = 5.00 catfish (20 pts per whole catfish, 5 pts per 0.25 step)
+      // 100 score = 5.00 catfish (20 pts per whole catfish; e.g. 65 -> 3 / 5 fish)
+      const wholeFish = Math.max(0, Math.min(5, Math.round(score / 20)));
       const totalUnits = score >= 100 ? 5 : Math.max(0, Math.min(4.75, Math.floor((score / 20) * 4 + 1e-6) / 4));
-      const fullCount = Math.floor(totalUnits);
-      const frac = Number((totalUnits - fullCount).toFixed(2));
-      const hasFrac = frac >= 0.25;
+      const fullCount = wholeFish;
+      const frac = 0;
+      const hasFrac = false;
 
       const labelEl = document.getElementById("catfishScaleLabel");
       const descEl = document.getElementById("catfishScaleDesc");
       const rowEl = document.getElementById("catfishScaleRow");
 
-      if (labelEl) labelEl.textContent = `${totalUnits.toFixed(2).replace(/\.00$/, "")} / 5 Catfish`;
+      if (labelEl) labelEl.textContent = `${score} pts · ${wholeFish} / 5 Fish`;
       if (descEl) {
         if (fullCount > 0 && hasFrac) descEl.textContent = `${fullCount} full + ${frac}x`;
         else if (hasFrac) descEl.textContent = `${frac}x catfish`;
@@ -3746,14 +3747,17 @@ async function fetchLiveFeeds() {
           const axisAlign = Math.cos(rad);
           windShiftMin = Math.max(-25, Math.min(25, Math.round(axisAlign * windObj.speed * 1.1)));
           if (windObj.speed > 18) {
-            deductions += 0.65;
-            drivers.push({ text: `-0.65 High Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
-          } else if (windObj.speed >= 10 && axisAlign < -0.5) {
-            deductions += 0.45;
-            drivers.push({ text: `-0.45 Opposing Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
+            deductions += 0.70;
+            drivers.push({ text: `-0.70 High Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
+          } else if (windObj.speed >= 10 && axisAlign < -0.35) {
+            deductions += 0.55;
+            drivers.push({ text: `-0.55 Opposing Wind (${Math.round(windObj.speed)} mph)`, cls: "driver-neg" });
+          } else if (windObj.speed >= 10) {
+            deductions += 0.30;
+            drivers.push({ text: `-0.30 Brisk Wind (${Math.round(windObj.speed)} mph)`, cls: "" });
           } else if (windObj.speed < 4) {
-            deductions += 0.25;
-            drivers.push({ text: `-0.25 Calm Wind (${Math.round(windObj.speed)} mph)`, cls: "" });
+            deductions += 0.30;
+            drivers.push({ text: `-0.30 Calm Wind (${Math.round(windObj.speed)} mph)`, cls: "" });
           } else {
             drivers.push({ text: `0.00 Wind ${Math.round(windObj.speed)} mph`, cls: "driver-pos" });
           }
@@ -3858,11 +3862,11 @@ async function fetchLiveFeeds() {
         if (bestMajorRatio >= 0.50) {
           drivers.push({ text: `0.00 Peak Major Solunar (${Math.round(bestMajorRatio * 100)}%)`, cls: "driver-pos" });
         } else if (anySolunar) {
-          deductions += 0.40;
-          drivers.push({ text: `-0.40 Minor / Edge Solunar`, cls: "" });
+          deductions += 0.50;
+          drivers.push({ text: `-0.50 Minor / Edge Solunar`, cls: "" });
         } else {
-          deductions += 0.65;
-          drivers.push({ text: `-0.65 Outside Solunar`, cls: "" });
+          deductions += 0.90;
+          drivers.push({ text: `-0.90 Outside Solunar`, cls: "driver-neg" });
         }
 
         // 6. River Discharge / Runoff (USGS cfs) & Precipitation Probability
@@ -3876,9 +3880,17 @@ async function fetchLiveFeeds() {
             drivers.push({ text: `-0.40 Low River Flow (${Math.round(cfs)} cfs)`, cls: "" });
           }
         }
-        if (isSameDay && state.weatherNow && typeof state.weatherNow.precipProb === "number" && state.weatherNow.precipProb >= 80) {
+        const wxSlot = (isSameDay && state.weatherSeries && state.weatherSeries[hourIdx]) ? state.weatherSeries[hourIdx] : state.weatherNow;
+        const precipProb = wxSlot && typeof wxSlot.precipProb === "number" ? wxSlot.precipProb : (state.weatherNow && typeof state.weatherNow.precipProb === "number" ? state.weatherNow.precipProb : null);
+        const wxCode = wxSlot && typeof wxSlot.code === "number" ? wxSlot.code : (state.weatherNow && typeof state.weatherNow.code === "number" ? state.weatherNow.code : null);
+        const isRainCode = wxCode != null && ((wxCode >= 51 && wxCode <= 67) || (wxCode >= 80 && wxCode <= 82) || wxCode >= 95);
+        if (precipProb != null && precipProb >= 80) {
+          deductions += 0.65;
+          drivers.push({ text: `-0.65 Heavy Rain Risk (${precipProb}%)`, cls: "driver-neg" });
+        } else if ((precipProb != null && precipProb >= 50) || isRainCode) {
+          const pLabel = precipProb != null ? `${precipProb}%` : "Rain";
           deductions += 0.45;
-          drivers.push({ text: `-0.45 Heavy Rain Risk (${state.weatherNow.precipProb}%)`, cls: "driver-neg" });
+          drivers.push({ text: `-0.45 Rain / Wet Weather (${pLabel})`, cls: "driver-neg" });
         }
 
         // 7. Solar Low-Light / Dawn-Dusk Check
@@ -3896,12 +3908,14 @@ async function fetchLiveFeeds() {
         const fishRatingRaw = Math.max(0, Math.min(5, 5.0 - deductions));
         // Floor to 0.25 fish steps so NO rating is ever rounded up to 5.00 unless deductions === 0
         const fishSteps = fishRatingRaw >= 5.0 - 1e-9 ? 20 : Math.min(19, Math.floor(fishRatingRaw * 4 + 1e-9));
-        const score = Math.max(0, Math.min(100, fishSteps * 5));
+        const preMultiplierScore = Math.max(0, Math.min(100, fishSteps * 5));
+        // Apply 50% multiplier at the end of the calculation
+        const score = Math.round(preMultiplierScore * 0.5);
         const rawExact = score;
 
         drivers.unshift({
-          text: `Subtractive ${(fishSteps / 4).toFixed(2)} / 5 (-${deductions.toFixed(2)})`,
-          cls: score === 100 ? "driver-gold" : (score >= 75 ? "driver-pos" : "")
+          text: `Subtractive ${(score / 20).toFixed(2)} / 5 (-${deductions.toFixed(2)} · 50% mult)`,
+          cls: score >= 75 ? "driver-gold" : (score >= 50 ? "driver-pos" : "")
         });
 
         return { score, rawExact, phase, drivers };
