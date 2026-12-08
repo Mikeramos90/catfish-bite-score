@@ -1317,6 +1317,7 @@
             <span class="overlap-legend-item"><span class="legend-line" style="background:#9b87f5;"></span>Baro</span>
             <span class="overlap-legend-item"><span class="legend-line" style="background:#56ccf2;"></span>Wind</span>
             <span class="overlap-legend-item"><span class="legend-line" style="background:#ff8a65;"></span>Water/Air °F</span>
+            <span class="overlap-legend-item"><span class="legend-line" style="border-top:2px dashed #f7c968; height:0;"></span>Dawn/Dusk</span>
           </div>
 
           <div id="colorScaleStage" class="overlap-stage" aria-label="24-hour multi-factor line and window overlap graph">
@@ -1684,6 +1685,28 @@
         name: "Little Creek Reservoir",
         lat: 37.3585,
         lon: -76.8421,
+        isTidal: false,
+        noaaStation: null,
+        noaaWaterStation: null,
+        usgsSite: null,
+        axisDeg: 135
+      },
+      {
+        id: "brickyard_landing",
+        name: "Brickyard Landing",
+        lat: 37.3699,
+        lon: -76.8805,
+        isTidal: true,
+        noaaStation: "8638442",
+        noaaWaterStation: "8638610",
+        usgsSite: "02042500",
+        axisDeg: 135
+      },
+      {
+        id: "neighborhood_pond",
+        name: "Neighborhood Pond",
+        lat: 37.3981,
+        lon: -76.7951,
         isTidal: false,
         noaaStation: null,
         noaaWaterStation: null,
@@ -2184,7 +2207,15 @@
         tempHtml += `<text x="${W - 6}" y="235" text-anchor="end" fill="#acb5b4" font-size="7.5">${Math.round(tMin + 2)}°–${Math.round(tMax - 2)}°F</text>`;
       }
 
-      svg.innerHTML = lightHtml + gridHtml + tideHtml + solunarHtml + baroHtml + windHtml + tempHtml;
+      // Dawn & Dusk vertical lines crossing all 5 tracks down to the timeline
+      const dawnDuskHtml = `
+        <line x1="${riseX.toFixed(1)}" y1="0" x2="${riseX.toFixed(1)}" y2="274" stroke="#f7c968" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.9" />
+        <text x="${Math.min(W - 18, Math.max(18, riseX)).toFixed(1)}" y="272" text-anchor="middle" fill="#f7c968" font-size="7.5" font-weight="800">DAWN</text>
+        <line x1="${setX.toFixed(1)}" y1="0" x2="${setX.toFixed(1)}" y2="274" stroke="#f7c968" stroke-width="1.3" stroke-dasharray="3 2.5" opacity="0.9" />
+        <text x="${Math.min(W - 18, Math.max(18, setX)).toFixed(1)}" y="272" text-anchor="middle" fill="#f7c968" font-size="7.5" font-weight="800">DUSK</text>
+      `;
+
+      svg.innerHTML = lightHtml + gridHtml + tideHtml + solunarHtml + baroHtml + windHtml + tempHtml + dawnDuskHtml;
     }
 
     function renderForecastView() {
