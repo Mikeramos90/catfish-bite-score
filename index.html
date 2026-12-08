@@ -2004,10 +2004,15 @@
         const isNight = min < solar.sunriseMin || min > solar.sunsetMin;
         const isDawnDusk = circularMinDiff(min, solar.sunriseMin) <= 45 || circularMinDiff(min, solar.sunsetMin) <= 45;
 
-        // 3. Barometric pressure (hPa)
-        const baroHpa = (state.baroSeries && state.baroSeries[hourIdx] != null)
-          ? Number(state.baroSeries[hourIdx])
-          : null;
+        // 3. Barometric pressure (hPa), smoothly interpolated between hours
+        let baroHpa = null;
+        if (state.baroSeries && state.baroSeries[hourIdx] != null) {
+          const b0 = Number(state.baroSeries[hourIdx]);
+          const nextIdx = Math.min(state.baroSeries.length - 1, hourIdx + 1);
+          const b1 = state.baroSeries[nextIdx] != null ? Number(state.baroSeries[nextIdx]) : b0;
+          const frac = (min % 60) / 60;
+          baroHpa = b0 + (b1 - b0) * frac;
+        }
 
         // 4. Wind & Air Temp
         const windObj = (state.windSeries && state.windSeries[hourIdx]) ? state.windSeries[hourIdx] : null;
@@ -2251,10 +2256,11 @@
       }
       if (baroEl) {
         if (slot.baroHpa != null) {
-          const prevHpa = state.baroSeries && state.baroSeries[Math.max(0, hourIdx - 3)];
-          const diff = prevHpa != null ? slot.baroHpa - Number(prevHpa) : 0;
-          const trend = diff <= -0.5 ? "Falling" : (diff >= 0.5 ? "Rising" : "Steady");
-          baroEl.textContent = `${slot.baroHpa.toFixed(0)} hPa (${trend})`;
+          const prevSlot = state.daySlots[Math.max(0, slotIdx - 36)];
+          const prevHpa = prevSlot && prevSlot.baroHpa != null ? prevSlot.baroHpa : slot.baroHpa;
+          const diff = slot.baroHpa - prevHpa;
+          const trend = diff <= -0.4 ? "Falling" : (diff >= 0.4 ? "Rising" : "Steady");
+          baroEl.textContent = `${slot.baroHpa.toFixed(1)} hPa (${trend})`;
         } else {
           baroEl.textContent = "-- hPa";
         }
@@ -2677,6 +2683,7 @@
 
       const tasks = [];
       let nwsSucceeded = false;
+      let nwsHasBaro = false;
 
       // 1. NOAA CO-OPS High/Low tide predictions
       tasks.push((async () => {
@@ -2730,6 +2737,7 @@
           }
           if (nws.baroByHour.some(v => v != null)) {
             state.baroSeries = nws.baroByHour;
+            nwsHasBaro = true;
           }
           nwsSucceeded = true;
           return true;
@@ -2746,16 +2754,16 @@
           .then(r => r.json())
           .then(data => {
             if (data && data.hourly) {
-              if (!state.baroSeries && Array.isArray(data.hourly.pressure_msl)) {
-                state.baroSeries = data.hourly.pressure_msl;
+              if (!nwsHasBaro && Array.isArray(data.hourly.pressure_msl) && data.hourly.pressure_msl.length > 0) {
+                state.baroSeries = data.hourly.pressure_msl.map(v => (v != null ? Number(v) : null));
               }
-              if (!state.windSeries && data.hourly.wind_speed_10m && data.hourly.wind_direction_10m) {
+              if (!nwsSucceeded && data.hourly.wind_speed_10m && data.hourly.wind_direction_10m) {
                 state.windSeries = data.hourly.wind_speed_10m.map((spd, i) => ({
                   speed: spd,
                   dir: data.hourly.wind_direction_10m[i]
                 }));
               }
-              if (!state.weatherSeries && data.hourly.temperature_2m) {
+              if (!nwsSucceeded && data.hourly.temperature_2m) {
                 state.weatherSeries = data.hourly.temperature_2m.map((tempF, i) => ({
                   tempF,
                   code: data.hourly.weather_code ? data.hourly.weather_code[i] : null,
@@ -2840,7 +2848,7 @@
       const baroSubEl = document.getElementById("condBaroSub");
       if (baro != null && !Number.isNaN(baro)) {
         const inhg = (baro * 0.02953).toFixed(2);
-        baroValEl.textContent = `${baro.toFixed(0)} hPa`;
+        baroValEl.textContent = `${baro.toFixed(1)} hPa`;
         if (prevBaro != null && !Number.isNaN(prevBaro)) {
           const diff = baro - prevBaro;
           const trendText = diff <= -0.5 ? `Falling (${diff.toFixed(1)} hPa/3h)`
@@ -3111,6 +3119,9 @@
       document.getElementById("locationSelect").onchange = e => {
         state.selectedLocId = e.target.value;
         state.usgsData = null;
+        state.baroSeries = null;
+        state.windSeries = null;
+        state.weatherSeries = null;
         buildDayFactorSeries();
         renderForecastView();
         renderConditionsPage();
@@ -3122,6 +3133,9 @@
           state.dateStr = e.target.value;
           state.waterTempByLoc = {};
           state.usgsData = null;
+          state.baroSeries = null;
+          state.windSeries = null;
+          state.weatherSeries = null;
           renderLocationDropdown();
           buildDayFactorSeries();
           renderForecastView();
